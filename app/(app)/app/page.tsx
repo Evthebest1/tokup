@@ -6,7 +6,8 @@ import { ensureFreshDiagnostics } from "@/lib/diagnostics";
 import { readOpenFindings, renderFinding } from "@/lib/findings";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { btnPrimary, card, cardTitle, kpiLabel } from "@/components/dashboard/ui";
-import { countSessions, developerName, readCatalog, readConnection, readDaily, readDevelopers, readSessions } from "@/lib/dashboard";
+import { readBudgetViews } from "@/lib/budgets";
+import { developerName, readCatalog, readConnection, readDaily, readDevelopers, readSessions } from "@/lib/dashboard";
 import { compact, dateTime, usd } from "@/lib/format";
 import { app } from "@/lib/i18n/app";
 import { getLang } from "@/lib/i18n/lang";
@@ -20,12 +21,11 @@ export default async function Overview() {
   const w = monthWindow(new Date());
 
   await ensureFreshDiagnostics(workspace.id, workspace.diagnostics_ran_at);
-  const [catalog, rows, prevRows, top, sessionCount, devs, connection, findings] = await Promise.all([
+  const [catalog, rows, prevRows, top, devs, connection, findings] = await Promise.all([
     readCatalog(db),
     readDaily(db, workspace.id, w.start, w.end),
     readDaily(db, workspace.id, w.prevStart, w.prevSameSpanEnd),
     readSessions(db, workspace.id, w.start, { orderBy: "cost_usd", limit: 5 }),
-    countSessions(db, workspace.id, w.start),
     readDevelopers(db, workspace.id),
     readConnection(db, workspace.id),
     readOpenFindings(db, workspace.id, 20),
@@ -49,6 +49,10 @@ export default async function Overview() {
       </>
     );
   }
+
+  // Budget tile: the workspace-wide budget if there is one, else the first budget.
+  const budgets = await readBudgetViews(db, workspace.id, findings);
+  const budget = budgets.find((b) => b.budget.scope === "workspace") ?? budgets[0];
 
   const s = summarize(rows, catalog, w.daysInMonth);
   const prev = summarize(prevRows, catalog, w.daysInMonth);
@@ -76,9 +80,23 @@ export default async function Overview() {
           <Kpi label={t.kpiTokens} value={compact(s.tokens)}>
             <span className="text-ink-muted">Claude Code</span>
           </Kpi>
-          <Kpi label={t.kpiSessions} value={String(sessionCount)}>
-            <span className="text-ink-muted">{t.sessionsSub}</span>
-          </Kpi>
+          {budget ? (
+            <Kpi
+              label={t.kpiBudget}
+              value={`${Math.round(budget.forecast.pctUsed * 100)}%`}
+              // Yellow/orange text fails contrast on the light surface; a status dot carries the color.
+              dot={{ ok: "bg-brand-green", at_risk: "bg-brand-yellow", over: "bg-brand-orange" }[budget.forecast.status]}
+            >
+              <Link href={`/app/budgets?b=${budget.budget.id}`} className="text-ink-muted hover:underline">
+                {t.ofCap.replace("{cap}", budget.metric === "usd" ? usd(budget.cap) : compact(budget.cap))} ·{" "}
+                {t.dayOf.replace("{d}", String(w.dayOfMonth)).replace("{n}", String(w.daysInMonth))}
+              </Link>
+            </Kpi>
+          ) : (
+            <Kpi label={t.kpiBudget} value="—">
+              <Link href="/app/budgets" className="font-semibold text-brand-green hover:underline">{t.setBudget} →</Link>
+            </Kpi>
+          )}
           <Kpi label={t.kpiSaved} value={usd(0)} valueClass="text-brand-green">
             <span className="text-ink-muted">{t.savedNone}</span>
           </Kpi>
@@ -180,11 +198,16 @@ export default async function Overview() {
   );
 }
 
-function Kpi({ label, value, valueClass = "text-ink", children }: { label: string; value: string; valueClass?: string; children: React.ReactNode }) {
+function Kpi({
+  label, value, valueClass = "text-ink", dot, children,
+}: { label: string; value: string; valueClass?: string; dot?: string; children: React.ReactNode }) {
   return (
     <div className={`${card} px-5 py-[18px]`}>
       <div className={`${kpiLabel} mb-1.5`}>{label}</div>
-      <div className={`font-mono text-[22px] font-semibold ${valueClass}`}>{value}</div>
+      <div className={`flex items-center gap-2 font-mono text-[22px] font-semibold ${valueClass}`}>
+        {dot && <span aria-hidden className={`size-2.5 rounded-full ${dot}`} />}
+        {value}
+      </div>
       <div className="mt-1 text-xs">{children}</div>
     </div>
   );

@@ -2,14 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BarChart3, LayoutDashboard, Settings, Stethoscope } from "lucide-react";
+import { BarChart3, Gauge, LayoutDashboard, Settings, Stethoscope } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import { LangToggle, ThemeToggle } from "@/components/brand/toggles";
 import { cn } from "@/lib/utils";
 import type { AppCopy } from "@/lib/i18n/app";
 import type { Lang } from "@/lib/i18n/lang";
 
-// v1 shows only screens that exist; Budgets joins when it ships.
+// v1 shows only screens that exist.
 // Fleet, Team and Ask Tokup are deferred per spec §9 and stay hidden.
 export function Sidebar({
   t, lang, workspaceName, email, openFindings,
@@ -19,6 +19,7 @@ export function Sidebar({
     { href: "/app", label: t.navOverview, icon: LayoutDashboard, badge: 0 },
     { href: "/app/usage", label: t.navUsage, icon: BarChart3, badge: 0 },
     { href: "/app/diagnostics", label: t.navDiagnostics, icon: Stethoscope, badge: openFindings },
+    { href: "/app/budgets", label: t.navBudgets, icon: Gauge, badge: 0 },
     { href: "/app/settings", label: t.navSettings, icon: Settings, badge: 0 },
   ];
   return (

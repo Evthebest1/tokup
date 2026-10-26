@@ -54,16 +54,6 @@ export async function readSessions(
   return (data ?? []).map((r) => ({ ...r, cost_usd: Number(r.cost_usd) })) as SessionRow[];
 }
 
-export async function countSessions(db: SupabaseClient, ws: string, from: Date) {
-  const { count, error } = await db
-    .from("sessions")
-    .select("id", { count: "exact", head: true })
-    .eq("workspace_id", ws)
-    .gte("started_at", from.toISOString());
-  if (error) throw new Error(`session count: ${error.message}`);
-  return count ?? 0;
-}
-
 export async function readDevelopers(db: SupabaseClient, ws: string) {
   const { data, error } = await db.from("developers").select("id, email, display_name").eq("workspace_id", ws).order("email");
   if (error) throw new Error(`developers: ${error.message}`);
