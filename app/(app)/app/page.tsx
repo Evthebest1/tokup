@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { ArrowDown, ArrowUp } from "lucide-react";
 import { BarChart } from "@/components/dashboard/bar-chart";
+import { SeverityTag } from "@/components/dashboard/severity-tag";
+import { ensureFreshDiagnostics } from "@/lib/diagnostics";
+import { readOpenFindings, renderFinding } from "@/lib/findings";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { btnPrimary, card, cardTitle, kpiLabel } from "@/components/dashboard/ui";
 import { countSessions, developerName, readCatalog, readConnection, readDaily, readDevelopers, readSessions } from "@/lib/dashboard";
@@ -16,7 +19,8 @@ export default async function Overview() {
   const { supabase: db, workspace } = await currentWorkspace();
   const w = monthWindow(new Date());
 
-  const [catalog, rows, prevRows, top, sessionCount, devs, connection] = await Promise.all([
+  await ensureFreshDiagnostics(workspace.id, workspace.diagnostics_ran_at);
+  const [catalog, rows, prevRows, top, sessionCount, devs, connection, findings] = await Promise.all([
     readCatalog(db),
     readDaily(db, workspace.id, w.start, w.end),
     readDaily(db, workspace.id, w.prevStart, w.prevSameSpanEnd),
@@ -24,6 +28,7 @@ export default async function Overview() {
     countSessions(db, workspace.id, w.start),
     readDevelopers(db, workspace.id),
     readConnection(db, workspace.id),
+    readOpenFindings(db, workspace.id, 20),
   ]);
 
   const header = <PageHeader title={t.navOverview} right={<span className="text-[13px] text-ink-faint">{t.thisMonth}</span>} />;
@@ -116,6 +121,38 @@ export default async function Overview() {
             </ul>
           </section>
         </div>
+
+        {findings.length > 0 && (
+          <section className={`${card} p-5 md:p-6`}>
+            <div className="mb-3.5 flex items-baseline justify-between gap-3">
+              <h2 className={cardTitle}>{t.openDiagnostics}</h2>
+              <Link href="/app/diagnostics" className="text-xs font-semibold text-brand-green hover:underline">{t.viewAll} →</Link>
+            </div>
+            <ul className="m-0 flex list-none flex-col gap-2.5 p-0">
+              {findings.slice(0, 3).map((f) => {
+                const copy = renderFinding(f, t, {
+                  devName: (id) => (id ? (devName.get(id) ?? t.unknownDev) : t.unknownDev),
+                  catalog,
+                  lang,
+                });
+                return (
+                  <li key={f.id} className="flex items-start gap-3 rounded-md bg-surface-300 p-3">
+                    <SeverityTag severity={f.severity} t={t} />
+                    <div className="min-w-0 flex-1">
+                      <div className="text-[13px] font-semibold text-ink">{copy.title}</div>
+                      <div className="mt-0.5 text-xs text-ink-muted">{copy.sub}</div>
+                    </div>
+                    {f.est_weekly_savings_usd != null && (
+                      <span className="shrink-0 font-mono text-xs font-semibold text-brand-green">
+                        {t.estPerWeek.replace("{amount}", usd(Number(f.est_weekly_savings_usd)))}
+                      </span>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        )}
 
         <section className={`${card} p-5`}>
           <div className="mb-3 flex items-baseline justify-between gap-3">

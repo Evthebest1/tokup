@@ -2,21 +2,24 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BarChart3, LayoutDashboard, Settings } from "lucide-react";
+import { BarChart3, LayoutDashboard, Settings, Stethoscope } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import { LangToggle, ThemeToggle } from "@/components/brand/toggles";
 import { cn } from "@/lib/utils";
 import type { AppCopy } from "@/lib/i18n/app";
 import type { Lang } from "@/lib/i18n/lang";
 
-// v1 shows only screens that exist; Diagnostics and Budgets join as they ship.
+// v1 shows only screens that exist; Budgets joins when it ships.
 // Fleet, Team and Ask Tokup are deferred per spec §9 and stay hidden.
-export function Sidebar({ t, lang, workspaceName, email }: { t: AppCopy; lang: Lang; workspaceName: string; email: string }) {
+export function Sidebar({
+  t, lang, workspaceName, email, openFindings,
+}: { t: AppCopy; lang: Lang; workspaceName: string; email: string; openFindings: number }) {
   const path = usePathname();
   const items = [
-    { href: "/app", label: t.navOverview, icon: LayoutDashboard },
-    { href: "/app/usage", label: t.navUsage, icon: BarChart3 },
-    { href: "/app/settings", label: t.navSettings, icon: Settings },
+    { href: "/app", label: t.navOverview, icon: LayoutDashboard, badge: 0 },
+    { href: "/app/usage", label: t.navUsage, icon: BarChart3, badge: 0 },
+    { href: "/app/diagnostics", label: t.navDiagnostics, icon: Stethoscope, badge: openFindings },
+    { href: "/app/settings", label: t.navSettings, icon: Settings, badge: 0 },
   ];
   return (
     <aside className="flex shrink-0 flex-col gap-4 border-b border-line bg-surface-200 px-4 py-4 md:sticky md:top-0 md:h-screen md:w-60 md:gap-5 md:overflow-y-auto md:border-r md:border-b-0 md:py-5">
@@ -34,7 +37,7 @@ export function Sidebar({ t, lang, workspaceName, email }: { t: AppCopy; lang: L
       </div>
 
       <nav aria-label={t.mainNav} className="-mx-1 flex gap-0.5 overflow-x-auto md:mx-0 md:flex-col">
-        {items.map(({ href, label, icon: Icon }) => {
+        {items.map(({ href, label, icon: Icon, badge }) => {
           const active = href === "/app" ? path === "/app" : path.startsWith(href);
           return (
             <Link
@@ -48,6 +51,10 @@ export function Sidebar({ t, lang, workspaceName, email }: { t: AppCopy; lang: L
             >
               <Icon className="size-4" aria-hidden />
               {label}
+              {badge > 0 && (
+                // Yellow = open recommendation (brand §7); red is reserved for critical states.
+                <span className="rounded-full bg-brand-yellow px-1.5 font-mono text-[11px] font-semibold text-[#16140f]">{badge}</span>
+              )}
               <span aria-hidden className={cn("ml-auto hidden size-1.5 rounded-full md:block", active && "bg-brand-green")} />
             </Link>
           );
