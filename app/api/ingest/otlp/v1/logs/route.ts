@@ -1,0 +1,60 @@
+// Tokup's hosted ingestion endpoint: receives Claude Code's OpenTelemetry log
+// exports (OTLP/HTTP, JSON encoding). Claude Code appends /v1/logs to the
+// OTEL_EXPORTER_OTLP_ENDPOINT we give admins (…/api/ingest/otlp).
+import { gunzipSync } from "node:zlib";
+import { NextResponse, type NextRequest } from "next/server";
+import { findEntry, priceRequest } from "@/lib/catalog";
+import { parseLogs, type OtlpLogsPayload } from "@/lib/ingest/otlp";
+import { loadCatalog, workspaceForToken } from "@/lib/ingest/store";
+import { serviceClient } from "@/lib/supabase/service";
+
+const MAX_BYTES = 5 * 1024 * 1024;
+
+const fail = (status: number, message: string) => NextResponse.json({ error: message }, { status });
+
+export async function POST(req: NextRequest) {
+  const token = req.headers.get("authorization")?.match(/^Bearer\s+(\S+)$/i)?.[1];
+  if (!token) return fail(401, "missing bearer token");
+
+  if (!req.headers.get("content-type")?.includes("application/json")) {
+    return fail(415, "set OTEL_EXPORTER_OTLP_PROTOCOL=http/json");
+  }
+  if (Number(req.headers.get("content-length") ?? 0) > MAX_BYTES) return fail(413, "payload too large");
+
+  const ws = await workspaceForToken(token);
+  if (!ws) return fail(401, "invalid token");
+
+  let payload: OtlpLogsPayload;
+  try {
+    let buf = Buffer.from(await req.arrayBuffer());
+    if (buf.length > MAX_BYTES) return fail(413, "payload too large");
+    // maxOutputLength guards against decompression bombs.
+    if (req.headers.get("content-encoding") === "gzip") buf = gunzipSync(buf, { maxOutputLength: MAX_BYTES });
+    payload = JSON.parse(buf.toString("utf8"));
+  } catch {
+    return fail(400, "invalid OTLP JSON");
+  }
+
+  const { sessions, requests, tools } = parseLogs(payload);
+  if (sessions.length === 0) return NextResponse.json({});
+
+  const catalog = await loadCatalog();
+  const priced = requests.map((r) => {
+    const entry = findEntry(catalog, r.model, new Date(r.ts));
+    const tokens = { input: r.input, output: r.output, cacheRead: r.cacheRead, cacheCreation: r.cacheCreation };
+    // null = model not in the confirmed catalog: stored unpriced, never guessed.
+    return { ...r, costUsd: entry ? priceRequest(tokens, entry, r.speed, r.vendorCostUsd) : null };
+  });
+
+  const { error } = await serviceClient().rpc("ingest_batch", {
+    ws,
+    batch: { sessions, requests: priced, tools },
+  });
+  if (error) {
+    console.error("ingest_batch failed", { ws, code: error.code, message: error.message });
+    // 503 makes the OTLP exporter retry; ingest_batch is idempotent.
+    return fail(503, "temporarily unavailable");
+  }
+  // OTLP success response (ExportLogsServiceResponse).
+  return NextResponse.json({});
+}

@@ -1,0 +1,1132 @@
+{
+ "resourceLogs": [
+  {
+   "resource": {
+    "attributes": [
+     {
+      "key": "tokup.project",
+      "value": {
+       "stringValue": "capture-test"
+      }
+     },
+     {
+      "key": "host.arch",
+      "value": {
+       "stringValue": "arm64"
+      }
+     },
+     {
+      "key": "os.type",
+      "value": {
+       "stringValue": "windows"
+      }
+     },
+     {
+      "key": "os.version",
+      "value": {
+       "stringValue": "10.0.26200"
+      }
+     },
+     {
+      "key": "service.name",
+      "value": {
+       "stringValue": "claude-code"
+      }
+     },
+     {
+      "key": "service.version",
+      "value": {
+       "stringValue": "2.1.287"
+      }
+     }
+    ],
+    "droppedAttributesCount": 0
+   },
+   "scopeLogs": [
+    {
+     "scope": {
+      "name": "com.anthropic.claude_code.events",
+      "version": "2.1.287"
+     },
+     "logRecords": [
+      {
+       "timeUnixNano": "1793022256447000000",
+       "observedTimeUnixNano": "1793022256447000000",
+       "body": {
+        "stringValue": "claude_code.hook_registered"
+       },
+       "attributes": [
+        {
+         "key": "tokup.project",
+         "value": {
+          "stringValue": "capture-test"
+         }
+        },
+        {
+         "key": "user.id",
+         "value": {
+          "stringValue": "anon-user-hash"
+         }
+        },
+        {
+         "key": "session.id",
+         "value": {
+          "stringValue": "02c2ab96-8303-407a-80be-b93f50b88361"
+         }
+        },
+        {
+         "key": "organization.id",
+         "value": {
+          "stringValue": "00000000-0000-0000-0000-0000000000aa"
+         }
+        },
+        {
+         "key": "user.email",
+         "value": {
+          "stringValue": "dev@example.com"
+         }
+        },
+        {
+         "key": "user.account_uuid",
+         "value": {
+          "stringValue": "00000000-0000-0000-0000-000000000001"
+         }
+        },
+        {
+         "key": "user.account_id",
+         "value": {
+          "stringValue": "user_redacted"
+         }
+        },
+        {
+         "key": "terminal.type",
+         "value": {
+          "stringValue": "clangarm64"
+         }
+        },
+        {
+         "key": "event.name",
+         "value": {
+          "stringValue": "hook_registered"
+         }
+        },
+        {
+         "key": "event.timestamp",
+         "value": {
+          "stringValue": "2026-10-26T13:44:16.447Z"
+         }
+        },
+        {
+         "key": "event.sequence",
+         "value": {
+          "intValue": 2
+         }
+        },
+        {
+         "key": "hook_event",
+         "value": {
+          "stringValue": "Setup"
+         }
+        },
+        {
+         "key": "hook_type",
+         "value": {
+          "stringValue": "command"
+         }
+        },
+        {
+         "key": "hook_source",
+         "value": {
+          "stringValue": "pluginHook"
+         }
+        },
+        {
+         "key": "safe_mode",
+         "value": {
+          "stringValue": "false"
+         }
+        },
+        {
+         "key": "plugin.name",
+         "value": {
+          "stringValue": "third-party"
+         }
+        },
+        {
+         "key": "plugin_id_hash",
+         "value": {
+          "stringValue": "e078e074fb82a9fa"
+         }
+        }
+       ],
+       "droppedAttributesCount": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "resource": {
+    "attributes": [
+     {
+      "key": "tokup.project",
+      "value": {
+       "stringValue": "capture-test"
+      }
+     },
+     {
+      "key": "host.arch",
+      "value": {
+       "stringValue": "arm64"
+      }
+     },
+     {
+      "key": "os.type",
+      "value": {
+       "stringValue": "windows"
+      }
+     },
+     {
+      "key": "os.version",
+      "value": {
+       "stringValue": "10.0.26200"
+      }
+     },
+     {
+      "key": "service.name",
+      "value": {
+       "stringValue": "claude-code"
+      }
+     },
+     {
+      "key": "service.version",
+      "value": {
+       "stringValue": "2.1.287"
+      }
+     }
+    ],
+    "droppedAttributesCount": 0
+   },
+   "scopeLogs": [
+    {
+     "scope": {
+      "name": "com.anthropic.claude_code.events",
+      "version": "2.1.287"
+     },
+     "logRecords": [
+      {
+       "timeUnixNano": "1793022258446000000",
+       "observedTimeUnixNano": "1793022258446000000",
+       "body": {
+        "stringValue": "claude_code.api_request"
+       },
+       "attributes": [
+        {
+         "key": "tokup.project",
+         "value": {
+          "stringValue": "capture-test"
+         }
+        },
+        {
+         "key": "user.id",
+         "value": {
+          "stringValue": "anon-user-hash"
+         }
+        },
+        {
+         "key": "session.id",
+         "value": {
+          "stringValue": "02c2ab96-8303-407a-80be-b93f50b88361"
+         }
+        },
+        {
+         "key": "organization.id",
+         "value": {
+          "stringValue": "00000000-0000-0000-0000-0000000000aa"
+         }
+        },
+        {
+         "key": "user.email",
+         "value": {
+          "stringValue": "dev@example.com"
+         }
+        },
+        {
+         "key": "user.account_uuid",
+         "value": {
+          "stringValue": "00000000-0000-0000-0000-000000000001"
+         }
+        },
+        {
+         "key": "user.account_id",
+         "value": {
+          "stringValue": "user_redacted"
+         }
+        },
+        {
+         "key": "terminal.type",
+         "value": {
+          "stringValue": "clangarm64"
+         }
+        },
+        {
+         "key": "event.name",
+         "value": {
+          "stringValue": "api_request"
+         }
+        },
+        {
+         "key": "event.timestamp",
+         "value": {
+          "stringValue": "2026-10-26T13:44:18.446Z"
+         }
+        },
+        {
+         "key": "event.sequence",
+         "value": {
+          "intValue": 39
+         }
+        },
+        {
+         "key": "model",
+         "value": {
+          "stringValue": "claude-haiku-4-5-20251001"
+         }
+        },
+        {
+         "key": "input_tokens",
+         "value": {
+          "intValue": 910
+         }
+        },
+        {
+         "key": "output_tokens",
+         "value": {
+          "intValue": 12
+         }
+        },
+        {
+         "key": "cache_read_tokens",
+         "value": {
+          "intValue": 0
+         }
+        },
+        {
+         "key": "cache_creation_tokens",
+         "value": {
+          "intValue": 0
+         }
+        },
+        {
+         "key": "cost_usd",
+         "value": {
+          "doubleValue": 0.00097
+         }
+        },
+        {
+         "key": "cost_usd_micros",
+         "value": {
+          "intValue": 970
+         }
+        },
+        {
+         "key": "duration_ms",
+         "value": {
+          "intValue": 923
+         }
+        },
+        {
+         "key": "ttft_ms",
+         "value": {
+          "intValue": 819
+         }
+        },
+        {
+         "key": "request_id",
+         "value": {
+          "stringValue": "req_011CgQwyHMHdoDxa1XcQLfQq"
+         }
+        },
+        {
+         "key": "client_request_id",
+         "value": {
+          "stringValue": "b51e84f1-2558-4119-9751-7e49b6b27070"
+         }
+        },
+        {
+         "key": "speed",
+         "value": {
+          "stringValue": "normal"
+         }
+        },
+        {
+         "key": "query_source",
+         "value": {
+          "stringValue": "generate_session_title"
+         }
+        }
+       ],
+       "droppedAttributesCount": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "resource": {
+    "attributes": [
+     {
+      "key": "tokup.project",
+      "value": {
+       "stringValue": "capture-test"
+      }
+     },
+     {
+      "key": "host.arch",
+      "value": {
+       "stringValue": "arm64"
+      }
+     },
+     {
+      "key": "os.type",
+      "value": {
+       "stringValue": "windows"
+      }
+     },
+     {
+      "key": "os.version",
+      "value": {
+       "stringValue": "10.0.26200"
+      }
+     },
+     {
+      "key": "service.name",
+      "value": {
+       "stringValue": "claude-code"
+      }
+     },
+     {
+      "key": "service.version",
+      "value": {
+       "stringValue": "2.1.287"
+      }
+     }
+    ],
+    "droppedAttributesCount": 0
+   },
+   "scopeLogs": [
+    {
+     "scope": {
+      "name": "com.anthropic.claude_code.events",
+      "version": "2.1.287"
+     },
+     "logRecords": [
+      {
+       "timeUnixNano": "1793022259554000000",
+       "observedTimeUnixNano": "1793022259554000000",
+       "body": {
+        "stringValue": "claude_code.user_prompt"
+       },
+       "attributes": [
+        {
+         "key": "tokup.project",
+         "value": {
+          "stringValue": "capture-test"
+         }
+        },
+        {
+         "key": "user.id",
+         "value": {
+          "stringValue": "anon-user-hash"
+         }
+        },
+        {
+         "key": "session.id",
+         "value": {
+          "stringValue": "02c2ab96-8303-407a-80be-b93f50b88361"
+         }
+        },
+        {
+         "key": "organization.id",
+         "value": {
+          "stringValue": "00000000-0000-0000-0000-0000000000aa"
+         }
+        },
+        {
+         "key": "user.email",
+         "value": {
+          "stringValue": "dev@example.com"
+         }
+        },
+        {
+         "key": "user.account_uuid",
+         "value": {
+          "stringValue": "00000000-0000-0000-0000-000000000001"
+         }
+        },
+        {
+         "key": "user.account_id",
+         "value": {
+          "stringValue": "user_redacted"
+         }
+        },
+        {
+         "key": "terminal.type",
+         "value": {
+          "stringValue": "clangarm64"
+         }
+        },
+        {
+         "key": "event.name",
+         "value": {
+          "stringValue": "user_prompt"
+         }
+        },
+        {
+         "key": "event.timestamp",
+         "value": {
+          "stringValue": "2026-10-26T13:44:19.554Z"
+         }
+        },
+        {
+         "key": "event.sequence",
+         "value": {
+          "intValue": 42
+         }
+        },
+        {
+         "key": "prompt.id",
+         "value": {
+          "stringValue": "cc45dd50-4302-437d-9322-4a44499bf7c1"
+         }
+        },
+        {
+         "key": "prompt_length",
+         "value": {
+          "stringValue": "75"
+         }
+        },
+        {
+         "key": "prompt",
+         "value": {
+          "stringValue": "<REDACTED>"
+         }
+        },
+        {
+         "key": "prompt_text",
+         "value": {
+          "stringValue": "<REDACTED>"
+         }
+        },
+        {
+         "key": "message.uuid",
+         "value": {
+          "stringValue": "fb82b3a6-a50b-4f45-8582-6415c40b092c"
+         }
+        }
+       ],
+       "droppedAttributesCount": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "resource": {
+    "attributes": [
+     {
+      "key": "tokup.project",
+      "value": {
+       "stringValue": "capture-test"
+      }
+     },
+     {
+      "key": "host.arch",
+      "value": {
+       "stringValue": "arm64"
+      }
+     },
+     {
+      "key": "os.type",
+      "value": {
+       "stringValue": "windows"
+      }
+     },
+     {
+      "key": "os.version",
+      "value": {
+       "stringValue": "10.0.26200"
+      }
+     },
+     {
+      "key": "service.name",
+      "value": {
+       "stringValue": "claude-code"
+      }
+     },
+     {
+      "key": "service.version",
+      "value": {
+       "stringValue": "2.1.287"
+      }
+     }
+    ],
+    "droppedAttributesCount": 0
+   },
+   "scopeLogs": [
+    {
+     "scope": {
+      "name": "com.anthropic.claude_code.events",
+      "version": "2.1.287"
+     },
+     "logRecords": [
+      {
+       "timeUnixNano": "1793022270797000000",
+       "observedTimeUnixNano": "1793022270797000000",
+       "body": {
+        "stringValue": "claude_code.api_request"
+       },
+       "attributes": [
+        {
+         "key": "tokup.project",
+         "value": {
+          "stringValue": "capture-test"
+         }
+        },
+        {
+         "key": "user.id",
+         "value": {
+          "stringValue": "anon-user-hash"
+         }
+        },
+        {
+         "key": "session.id",
+         "value": {
+          "stringValue": "02c2ab96-8303-407a-80be-b93f50b88361"
+         }
+        },
+        {
+         "key": "organization.id",
+         "value": {
+          "stringValue": "00000000-0000-0000-0000-0000000000aa"
+         }
+        },
+        {
+         "key": "user.email",
+         "value": {
+          "stringValue": "dev@example.com"
+         }
+        },
+        {
+         "key": "user.account_uuid",
+         "value": {
+          "stringValue": "00000000-0000-0000-0000-000000000001"
+         }
+        },
+        {
+         "key": "user.account_id",
+         "value": {
+          "stringValue": "user_redacted"
+         }
+        },
+        {
+         "key": "terminal.type",
+         "value": {
+          "stringValue": "clangarm64"
+         }
+        },
+        {
+         "key": "event.name",
+         "value": {
+          "stringValue": "api_request"
+         }
+        },
+        {
+         "key": "event.timestamp",
+         "value": {
+          "stringValue": "2026-10-26T13:44:30.797Z"
+         }
+        },
+        {
+         "key": "event.sequence",
+         "value": {
+          "intValue": 46
+         }
+        },
+        {
+         "key": "prompt.id",
+         "value": {
+          "stringValue": "cc45dd50-4302-437d-9322-4a44499bf7c1"
+         }
+        },
+        {
+         "key": "model",
+         "value": {
+          "stringValue": "claude-haiku-4-5-20251001"
+         }
+        },
+        {
+         "key": "input_tokens",
+         "value": {
+          "intValue": 10
+         }
+        },
+        {
+         "key": "output_tokens",
+         "value": {
+          "intValue": 496
+         }
+        },
+        {
+         "key": "cache_read_tokens",
+         "value": {
+          "intValue": 25140
+         }
+        },
+        {
+         "key": "cache_creation_tokens",
+         "value": {
+          "intValue": 27214
+         }
+        },
+        {
+         "key": "cost_usd",
+         "value": {
+          "doubleValue": 0.059432
+         }
+        },
+        {
+         "key": "cost_usd_micros",
+         "value": {
+          "intValue": 59432
+         }
+        },
+        {
+         "key": "duration_ms",
+         "value": {
+          "intValue": 10128
+         }
+        },
+        {
+         "key": "ttft_ms",
+         "value": {
+          "intValue": 5553
+         }
+        },
+        {
+         "key": "request_id",
+         "value": {
+          "stringValue": "req_011CgQwyWng6B7zLrwGzere6"
+         }
+        },
+        {
+         "key": "client_request_id",
+         "value": {
+          "stringValue": "933e2894-abe8-4e9f-904e-855e2d8d8983"
+         }
+        },
+        {
+         "key": "speed",
+         "value": {
+          "stringValue": "normal"
+         }
+        },
+        {
+         "key": "query_source",
+         "value": {
+          "stringValue": "sdk"
+         }
+        }
+       ],
+       "droppedAttributesCount": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "resource": {
+    "attributes": [
+     {
+      "key": "tokup.project",
+      "value": {
+       "stringValue": "capture-test"
+      }
+     },
+     {
+      "key": "host.arch",
+      "value": {
+       "stringValue": "arm64"
+      }
+     },
+     {
+      "key": "os.type",
+      "value": {
+       "stringValue": "windows"
+      }
+     },
+     {
+      "key": "os.version",
+      "value": {
+       "stringValue": "10.0.26200"
+      }
+     },
+     {
+      "key": "service.name",
+      "value": {
+       "stringValue": "claude-code"
+      }
+     },
+     {
+      "key": "service.version",
+      "value": {
+       "stringValue": "2.1.287"
+      }
+     }
+    ],
+    "droppedAttributesCount": 0
+   },
+   "scopeLogs": [
+    {
+     "scope": {
+      "name": "com.anthropic.claude_code.events",
+      "version": "2.1.287"
+     },
+     "logRecords": [
+      {
+       "timeUnixNano": "1793022272385000000",
+       "observedTimeUnixNano": "1793022272385000000",
+       "body": {
+        "stringValue": "claude_code.tool_result"
+       },
+       "attributes": [
+        {
+         "key": "tokup.project",
+         "value": {
+          "stringValue": "capture-test"
+         }
+        },
+        {
+         "key": "user.id",
+         "value": {
+          "stringValue": "anon-user-hash"
+         }
+        },
+        {
+         "key": "session.id",
+         "value": {
+          "stringValue": "02c2ab96-8303-407a-80be-b93f50b88361"
+         }
+        },
+        {
+         "key": "organization.id",
+         "value": {
+          "stringValue": "00000000-0000-0000-0000-0000000000aa"
+         }
+        },
+        {
+         "key": "user.email",
+         "value": {
+          "stringValue": "dev@example.com"
+         }
+        },
+        {
+         "key": "user.account_uuid",
+         "value": {
+          "stringValue": "00000000-0000-0000-0000-000000000001"
+         }
+        },
+        {
+         "key": "user.account_id",
+         "value": {
+          "stringValue": "user_redacted"
+         }
+        },
+        {
+         "key": "terminal.type",
+         "value": {
+          "stringValue": "clangarm64"
+         }
+        },
+        {
+         "key": "event.name",
+         "value": {
+          "stringValue": "tool_result"
+         }
+        },
+        {
+         "key": "event.timestamp",
+         "value": {
+          "stringValue": "2026-10-26T13:44:32.385Z"
+         }
+        },
+        {
+         "key": "event.sequence",
+         "value": {
+          "intValue": 47
+         }
+        },
+        {
+         "key": "prompt.id",
+         "value": {
+          "stringValue": "cc45dd50-4302-437d-9322-4a44499bf7c1"
+         }
+        },
+        {
+         "key": "tool_name",
+         "value": {
+          "stringValue": "Bash"
+         }
+        },
+        {
+         "key": "tool_use_id",
+         "value": {
+          "stringValue": "toolu_01V127VaXn2FjmNdwfnFbZnB"
+         }
+        },
+        {
+         "key": "success",
+         "value": {
+          "stringValue": "true"
+         }
+        },
+        {
+         "key": "duration_ms",
+         "value": {
+          "stringValue": "1603"
+         }
+        },
+        {
+         "key": "tool_input_size_bytes",
+         "value": {
+          "stringValue": "78"
+         }
+        },
+        {
+         "key": "tool_result_size_bytes",
+         "value": {
+          "stringValue": "13"
+         }
+        }
+       ],
+       "droppedAttributesCount": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "resource": {
+    "attributes": [
+     {
+      "key": "tokup.project",
+      "value": {
+       "stringValue": "capture-test"
+      }
+     },
+     {
+      "key": "host.arch",
+      "value": {
+       "stringValue": "arm64"
+      }
+     },
+     {
+      "key": "os.type",
+      "value": {
+       "stringValue": "windows"
+      }
+     },
+     {
+      "key": "os.version",
+      "value": {
+       "stringValue": "10.0.26200"
+      }
+     },
+     {
+      "key": "service.name",
+      "value": {
+       "stringValue": "claude-code"
+      }
+     },
+     {
+      "key": "service.version",
+      "value": {
+       "stringValue": "2.1.287"
+      }
+     }
+    ],
+    "droppedAttributesCount": 0
+   },
+   "scopeLogs": [
+    {
+     "scope": {
+      "name": "com.anthropic.claude_code.events",
+      "version": "2.1.287"
+     },
+     "logRecords": [
+      {
+       "timeUnixNano": "1793022274448000000",
+       "observedTimeUnixNano": "1793022274448000000",
+       "body": {
+        "stringValue": "claude_code.api_request"
+       },
+       "attributes": [
+        {
+         "key": "tokup.project",
+         "value": {
+          "stringValue": "capture-test"
+         }
+        },
+        {
+         "key": "user.id",
+         "value": {
+          "stringValue": "anon-user-hash"
+         }
+        },
+        {
+         "key": "session.id",
+         "value": {
+          "stringValue": "02c2ab96-8303-407a-80be-b93f50b88361"
+         }
+        },
+        {
+         "key": "organization.id",
+         "value": {
+          "stringValue": "00000000-0000-0000-0000-0000000000aa"
+         }
+        },
+        {
+         "key": "user.email",
+         "value": {
+          "stringValue": "dev@example.com"
+         }
+        },
+        {
+         "key": "user.account_uuid",
+         "value": {
+          "stringValue": "00000000-0000-0000-0000-000000000001"
+         }
+        },
+        {
+         "key": "user.account_id",
+         "value": {
+          "stringValue": "user_redacted"
+         }
+        },
+        {
+         "key": "terminal.type",
+         "value": {
+          "stringValue": "clangarm64"
+         }
+        },
+        {
+         "key": "event.name",
+         "value": {
+          "stringValue": "api_request"
+         }
+        },
+        {
+         "key": "event.timestamp",
+         "value": {
+          "stringValue": "2026-10-26T13:44:34.448Z"
+         }
+        },
+        {
+         "key": "event.sequence",
+         "value": {
+          "intValue": 50
+         }
+        },
+        {
+         "key": "prompt.id",
+         "value": {
+          "stringValue": "cc45dd50-4302-437d-9322-4a44499bf7c1"
+         }
+        },
+        {
+         "key": "model",
+         "value": {
+          "stringValue": "claude-haiku-4-5-20251001"
+         }
+        },
+        {
+         "key": "input_tokens",
+         "value": {
+          "intValue": 8
+         }
+        },
+        {
+         "key": "output_tokens",
+         "value": {
+          "intValue": 52
+         }
+        },
+        {
+         "key": "cache_read_tokens",
+         "value": {
+          "intValue": 52354
+         }
+        },
+        {
+         "key": "cache_creation_tokens",
+         "value": {
+          "intValue": 4046
+         }
+        },
+        {
+         "key": "cost_usd",
+         "value": {
+          "doubleValue": 0.0135954
+         }
+        },
+        {
+         "key": "cost_usd_micros",
+         "value": {
+          "intValue": 13595
+         }
+        },
+        {
+         "key": "duration_ms",
+         "value": {
+          "intValue": 1989
+         }
+        },
+        {
+         "key": "ttft_ms",
+         "value": {
+          "intValue": 1347
+         }
+        },
+        {
+         "key": "request_id",
+         "value": {
+          "stringValue": "req_011CgQwzPBocJJNnPp34Q578"
+         }
+        },
+        {
+         "key": "client_request_id",
+         "value": {
+          "stringValue": "56fcd882-1d3a-42ac-86c4-14d41296ac41"
+         }
+        },
+        {
+         "key": "speed",
+         "value": {
+          "stringValue": "normal"
+         }
+        },
+        {
+         "key": "query_source",
+         "value": {
+          "stringValue": "sdk"
+         }
+        }
+       ],
+       "droppedAttributesCount": 0
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

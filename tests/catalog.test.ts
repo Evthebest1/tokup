@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { costOf, findEntry, normalizeModelId, type CatalogEntry } from "@/lib/catalog";
+import { costOf, findEntry, normalizeModelId, priceRequest, type CatalogEntry } from "@/lib/catalog";
 
 const base = {
   tier: "top",
@@ -38,9 +38,9 @@ const haiku55: CatalogEntry = {
 
 describe("costOf", () => {
   test("sums all four token types at catalog rates", () => {
-    // 10K in × $4 + 2K out × $20 + 50K read × $0.20 + 20K write × $5, per MTok
+    // 10K in × $4 + 2K out × $20 + 50K read × $0.20 + 20K write × $5 (5m), per MTok
     // = 0.04 + 0.04 + 0.01 + 0.10 = $0.19
-    expect(costOf({ input: 10_000, output: 2_000, cacheRead: 50_000, cacheCreation: 20_000 }, opus55)).toBeCloseTo(0.19, 10);
+    expect(costOf({ input: 10_000, output: 2_000, cacheRead: 50_000, cacheCreation: 20_000 }, opus55, null, "5m")).toBeCloseTo(0.19, 10);
   });
 
   test("fast mode doubles Opus 5.5", () => {
@@ -52,6 +52,32 @@ describe("costOf", () => {
     const over = { ...under, cacheRead: 50_001 };
     expect(costOf(under, haiku55)).toBeCloseTo((50_000 * 0.1 + 1_000 * 0.5 + 50_000 * 0.01) / 1e6, 12);
     expect(costOf(over, haiku55)).toBeCloseTo((5 * (50_000 * 0.1 + 1_000 * 0.5 + 50_001 * 0.01)) / 1e6, 12);
+  });
+});
+
+describe("priceRequest (real Claude Code captures, Oct 2026)", () => {
+  const haiku45: CatalogEntry = {
+    ...base,
+    model_id: "claude-haiku-4-5",
+    effective_from: "2026-01-01",
+    display_name: "Claude Haiku 4.5",
+    tier: "small",
+    price_input: 1,
+    price_output: 5,
+    price_cache_read: 0.1,
+    price_cache_write_5m: 1.25,
+    price_cache_write_1h: 2,
+  };
+
+  test("reproduces Claude Code's reported cost via the 1h cache-write rate", () => {
+    const t = { input: 10, output: 496, cacheRead: 25_140, cacheCreation: 27_214 };
+    expect(priceRequest(t, haiku45, "normal", 0.059432)).toBeCloseTo(0.059432, 9);
+    expect(priceRequest({ input: 8, output: 52, cacheRead: 52_354, cacheCreation: 4_046 }, haiku45, "normal", 0.0135954)).toBeCloseTo(0.0135954, 9);
+  });
+
+  test("selects the 5m rate when that's what the vendor cost reflects", () => {
+    const t = { input: 10, output: 496, cacheRead: 25_140, cacheCreation: 27_214 };
+    expect(priceRequest(t, haiku45, "normal", 0.0390215)).toBeCloseTo(0.0390215, 9);
   });
 });
 

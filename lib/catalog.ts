@@ -50,10 +50,9 @@ export function findEntry(entries: CatalogEntry[], rawModel: string, at: Date): 
   return best;
 }
 
-export function costOf(t: TokenUsage, e: CatalogEntry, speed?: string | null): number {
-  // ponytail: telemetry doesn't split cache writes by TTL, so all writes are
-  // priced at the 5-minute rate. vendor_cost_usd reconciliation will surface
-  // drift if Claude Code starts using 1h writes heavily.
+export type CacheTtl = "5m" | "1h";
+
+export function costOf(t: TokenUsage, e: CatalogEntry, speed?: string | null, cacheTtl: CacheTtl = "1h"): number {
   const promptTokens = t.input + t.cacheRead + t.cacheCreation;
   let mult = 1;
   if (e.long_context_threshold != null && e.long_context_multiplier != null && promptTokens > e.long_context_threshold) {
@@ -64,7 +63,23 @@ export function costOf(t: TokenUsage, e: CatalogEntry, speed?: string | null): n
     (t.input * e.price_input +
       t.output * e.price_output +
       t.cacheRead * e.price_cache_read +
-      t.cacheCreation * e.price_cache_write_5m) /
+      t.cacheCreation * (cacheTtl === "1h" ? e.price_cache_write_1h : e.price_cache_write_5m)) /
     1_000_000;
   return usd * mult;
+}
+
+// Telemetry doesn't say which cache TTL a write used. Claude Code's own
+// cost_usd does reflect it, so pick the TTL whose catalog price reproduces it.
+// Real captures (Oct 2026) matched the 1h rate exactly, hence the default.
+// The returned cost is always catalog-derived; the vendor number only selects the TTL.
+export function priceRequest(
+  t: TokenUsage,
+  e: CatalogEntry,
+  speed: string | null | undefined,
+  vendorCostUsd: number | null | undefined,
+): number {
+  const oneHour = costOf(t, e, speed, "1h");
+  if (vendorCostUsd == null || t.cacheCreation === 0) return oneHour;
+  const fiveMin = costOf(t, e, speed, "5m");
+  return Math.abs(fiveMin - vendorCostUsd) < Math.abs(oneHour - vendorCostUsd) ? fiveMin : oneHour;
 }
