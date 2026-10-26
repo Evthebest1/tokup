@@ -11,7 +11,9 @@ export async function testDb() {
   await db.exec(`
     create schema auth;
     create table auth.users (id uuid primary key);
-    create function auth.uid() returns uuid language sql as $$ select null::uuid $$;
+    -- Like Supabase: the caller's id comes from the request's JWT claims.
+    create function auth.uid() returns uuid language sql as $$
+      select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
     create role anon; create role authenticated;
   `);
   for (const f of readdirSync(MIGRATIONS).sort()) {
