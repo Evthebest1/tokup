@@ -1,0 +1,45 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { hashToken, newIngestToken } from "@/lib/ingest/store";
+import { serviceClient } from "@/lib/supabase/service";
+import { currentWorkspace } from "@/lib/workspace";
+
+// Every action resolves the caller's workspace from their session first, so a
+// request can only ever touch the signed-in admin's own workspace.
+
+export async function generateIngestToken(): Promise<{ token: string } | { error: true }> {
+  const { workspace } = await currentWorkspace();
+  const admin = serviceClient(); // ingest_tokens has no client-side access by design
+  const token = newIngestToken();
+  // One active token per workspace in v1: revoke the old one first.
+  const revoke = await admin
+    .from("ingest_tokens")
+    .update({ revoked_at: new Date().toISOString() })
+    .eq("workspace_id", workspace.id)
+    .is("revoked_at", null);
+  if (revoke.error) return { error: true };
+  const insert = await admin.from("ingest_tokens").insert({ workspace_id: workspace.id, token_hash: hashToken(token) });
+  if (insert.error) return { error: true };
+  revalidatePath("/app/settings");
+  return { token };
+}
+
+export async function updateWorkspace(form: FormData): Promise<{ ok: boolean }> {
+  const { supabase, workspace } = await currentWorkspace();
+  const name = String(form.get("name") ?? "").trim();
+  const billing = String(form.get("billing_mode") ?? "");
+  const patch: Record<string, string> = {};
+  if (form.has("name")) {
+    if (name.length < 1 || name.length > 80) return { ok: false };
+    patch.name = name;
+  }
+  if (form.has("billing_mode")) {
+    if (billing !== "api" && billing !== "subscription") return { ok: false };
+    patch.billing_mode = billing;
+  }
+  const { error } = await supabase.from("workspaces").update(patch).eq("id", workspace.id);
+  if (error) return { ok: false };
+  revalidatePath("/app", "layout");
+  return { ok: true };
+}

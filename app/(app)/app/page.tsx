@@ -1,21 +1,154 @@
-import { Logo } from "@/components/brand/logo";
+import Link from "next/link";
+import { ArrowDown, ArrowUp } from "lucide-react";
+import { BarChart } from "@/components/dashboard/bar-chart";
+import { PageHeader } from "@/components/dashboard/page-header";
+import { btnPrimary, card, cardTitle, kpiLabel } from "@/components/dashboard/ui";
+import { countSessions, developerName, readCatalog, readConnection, readDaily, readDevelopers, readSessions } from "@/lib/dashboard";
+import { compact, dateTime, usd } from "@/lib/format";
 import { app } from "@/lib/i18n/app";
 import { getLang } from "@/lib/i18n/lang";
+import { modelLabel, monthWindow, pctChange, summarize } from "@/lib/usage";
 import { currentWorkspace } from "@/lib/workspace";
 
-// Placeholder until the dashboard shell (plan step 4).
-export default async function AppHome() {
-  const t = app[await getLang()];
-  const { user, workspace } = await currentWorkspace();
+export default async function Overview() {
+  const lang = await getLang();
+  const t = app[lang];
+  const { supabase: db, workspace } = await currentWorkspace();
+  const w = monthWindow(new Date());
+
+  const [catalog, rows, prevRows, top, sessionCount, devs, connection] = await Promise.all([
+    readCatalog(db),
+    readDaily(db, workspace.id, w.start, w.end),
+    readDaily(db, workspace.id, w.prevStart, w.prevSameSpanEnd),
+    readSessions(db, workspace.id, w.start, { orderBy: "cost_usd", limit: 5 }),
+    countSessions(db, workspace.id, w.start),
+    readDevelopers(db, workspace.id),
+    readConnection(db, workspace.id),
+  ]);
+
+  const header = <PageHeader title={t.navOverview} right={<span className="text-[13px] text-ink-faint">{t.thisMonth}</span>} />;
+
+  if (rows.length === 0) {
+    const waiting = connection?.status === "connected";
+    return (
+      <>
+        {header}
+        <main className="p-4 md:p-7">
+          <div className={`${card} flex max-w-[640px] flex-col items-start gap-3 p-7`}>
+            <span aria-hidden className="font-mono text-lg font-bold text-brand-green">&gt;_</span>
+            <h2 className="m-0 text-lg font-semibold text-ink">{waiting ? t.waitingTitle : t.emptyTitle}</h2>
+            <p className="m-0 text-sm leading-relaxed text-ink-muted">{waiting ? t.waitingSub : t.emptySub}</p>
+            {!waiting && <Link href="/app/settings" className={`${btnPrimary} mt-2`}>{t.emptyCta}</Link>}
+          </div>
+        </main>
+      </>
+    );
+  }
+
+  const s = summarize(rows, catalog, w.daysInMonth);
+  const prev = summarize(prevRows, catalog, w.daysInMonth);
+  const change = pctChange(s.spend, prev.spend);
+  const subscription = workspace.billing_mode === "subscription";
+  const devName = new Map(devs.map((d) => [d.id, developerName(d.email, t.unknownDev)]));
+  const maxModel = Math.max(...s.byModel.map((m) => m.cost), 0.0001);
+
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-4 bg-surface-100 text-ink">
-      <Logo />
-      <p data-testid="workspace" className="m-0 text-sm text-ink-muted">
-        {workspace.name} · {user.email}
-      </p>
-      <form action="/auth/sign-out" method="post">
-        <button className="text-sm font-semibold text-brand-green hover:underline">{t.signOut}</button>
-      </form>
-    </main>
+    <>
+      {header}
+      <main className="flex flex-col gap-5 p-4 md:p-7">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <Kpi label={subscription ? t.kpiSpendSub : t.kpiSpend} value={usd(s.spend)}>
+            {change == null ? (
+              <span className="text-ink-faint">{t.noPrevMonth}</span>
+            ) : (
+              // Spend going down is good news (green); up is neutral, not alarming.
+              <span className={`inline-flex items-center gap-1 ${change <= 0 ? "text-brand-green" : "text-ink-muted"}`}>
+                {change <= 0 ? <ArrowDown className="size-3" aria-hidden /> : <ArrowUp className="size-3" aria-hidden />}
+                {Math.abs(change).toFixed(0)}% {t.vsLastMonth}
+              </span>
+            )}
+          </Kpi>
+          <Kpi label={t.kpiTokens} value={compact(s.tokens)}>
+            <span className="text-ink-muted">Claude Code</span>
+          </Kpi>
+          <Kpi label={t.kpiSessions} value={String(sessionCount)}>
+            <span className="text-ink-muted">{t.sessionsSub}</span>
+          </Kpi>
+          <Kpi label={t.kpiSaved} value={usd(0)} valueClass="text-brand-green">
+            <span className="text-ink-muted">{t.savedNone}</span>
+          </Kpi>
+        </div>
+
+        {(s.unpriced > 0 || subscription) && (
+          <div className="flex flex-col gap-1 text-xs text-ink-faint">
+            {subscription && <p className="m-0">{t.subscriptionNote}</p>}
+            {s.unpriced > 0 && <p className="m-0">{t.unpricedNote.replace("{n}", String(s.unpriced))}</p>}
+          </div>
+        )}
+
+        <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,2fr)_minmax(300px,1fr)]">
+          <section className={`${card} p-5 md:p-6`}>
+            <h2 className={`${cardTitle} mb-4`}>{t.spendOverTime}</h2>
+            <BarChart
+              label={t.spendOverTime}
+              data={s.byDay.slice(0, w.dayOfMonth).map((d) => ({
+                key: String(d.day),
+                tick: String(d.day),
+                value: d.cost,
+                title: t.chartDay.replace("{d}", String(d.day)),
+                detail: `${compact(d.tokens)} tokens`,
+              }))}
+            />
+          </section>
+
+          <section className={`${card} p-5`}>
+            <h2 className={`${cardTitle} mb-4`}>{t.spendByModel}</h2>
+            <ul className="m-0 flex list-none flex-col gap-3 p-0">
+              {s.byModel.map((m) => (
+                <li key={m.model} className="flex items-center gap-3">
+                  <span className="w-32 shrink-0 truncate text-[13px] text-ink" title={m.label}>{m.label}</span>
+                  <span className="h-2 flex-1 overflow-hidden rounded-full bg-surface-300">
+                    <span className="block h-full rounded-full bg-ink-muted" style={{ width: `${(m.cost / maxModel) * 100}%` }} />
+                  </span>
+                  <span className="w-16 shrink-0 text-right font-mono text-xs text-ink-muted">{usd(m.cost)}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </div>
+
+        <section className={`${card} p-5`}>
+          <div className="mb-3 flex items-baseline justify-between gap-3">
+            <h2 className={cardTitle}>{t.topSessions}</h2>
+            <Link href="/app/usage" className="text-xs font-semibold text-brand-green hover:underline">{t.viewAllUsage} →</Link>
+          </div>
+          <ul className="m-0 flex list-none flex-col gap-3 p-0">
+            {top.map((x) => (
+              <li key={x.id} className="flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <div className="truncate text-[13px] font-medium text-ink">
+                    {x.project ?? t.noProject} · {dateTime(x.started_at, lang)}
+                  </div>
+                  <div className="truncate text-[11px] text-ink-faint">
+                    {x.primary_model ? modelLabel(x.primary_model, catalog) : "—"} · {devName.get(x.developer_id ?? "") ?? t.unknownDev}
+                  </div>
+                </div>
+                <span className="shrink-0 font-mono text-[13px] font-semibold text-ink">{usd(x.cost_usd)}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </main>
+    </>
+  );
+}
+
+function Kpi({ label, value, valueClass = "text-ink", children }: { label: string; value: string; valueClass?: string; children: React.ReactNode }) {
+  return (
+    <div className={`${card} px-5 py-[18px]`}>
+      <div className={`${kpiLabel} mb-1.5`}>{label}</div>
+      <div className={`font-mono text-[22px] font-semibold ${valueClass}`}>{value}</div>
+      <div className="mt-1 text-xs">{children}</div>
+    </div>
   );
 }
