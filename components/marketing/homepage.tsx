@@ -209,9 +209,10 @@ function Pillars({ t }: P) {
     <section id="pillars" className="w-full scroll-mt-4 py-[88px]">
       <div className={wrap}>
         <SectionIntro tagText={t.productTag} title={t.pillarsHeadline} sub={t.pillarsSub} />
-        <div className="flex flex-wrap gap-6">
+        {/* Grid, not flex-wrap: four 260px-basis cards overflow the 1104px column and orphan the 4th. */}
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {pillars.map((p) => (
-            <div key={p.title} className={cn(card, "flex min-w-0 flex-[1_1_260px] flex-col gap-3.5 p-7 sm:min-w-[240px]")}>
+            <div key={p.title} className={cn(card, "flex min-w-0 flex-col gap-3.5 p-7")}>
               <div className="flex size-10 items-center justify-center rounded-md bg-surface-300">
                 <Icon>{p.icon}</Icon>
               </div>
