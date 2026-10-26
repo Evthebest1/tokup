@@ -3,7 +3,8 @@ import { ArrowDown, ArrowUp } from "lucide-react";
 import { BarChart } from "@/components/dashboard/bar-chart";
 import { SeverityTag } from "@/components/dashboard/severity-tag";
 import { ensureFreshDiagnostics } from "@/lib/diagnostics";
-import { readOpenFindings, renderFinding } from "@/lib/findings";
+import { estimatedSavings } from "@/lib/apply";
+import { readAppliedFixes, readOpenFindings, renderFinding } from "@/lib/findings";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { btnPrimary, card, cardTitle, kpiLabel } from "@/components/dashboard/ui";
 import { readBudgetViews } from "@/lib/budgets";
@@ -51,7 +52,10 @@ export default async function Overview() {
   }
 
   // Budget tile: the workspace-wide budget if there is one, else the first budget.
-  const budgets = await readBudgetViews(db, workspace.id, findings);
+  const [budgets, applied] = await Promise.all([readBudgetViews(db, workspace.id, findings), readAppliedFixes(db, workspace.id)]);
+  const fixes = applied.map((f) => ({ ...f.action, est_weekly_savings_usd: f.est_weekly_savings_usd }));
+  const saved = estimatedSavings(fixes, w.start, new Date());
+  const verifiedFixes = fixes.filter((f) => f.verified_at).length;
   const budget = budgets.find((b) => b.budget.scope === "workspace") ?? budgets[0];
 
   const s = summarize(rows, catalog, w.daysInMonth);
@@ -97,8 +101,10 @@ export default async function Overview() {
               <Link href="/app/budgets" className="font-semibold text-brand-green hover:underline">{t.setBudget} →</Link>
             </Kpi>
           )}
-          <Kpi label={t.kpiSaved} value={usd(0)} valueClass="text-brand-green">
-            <span className="text-ink-muted">{t.savedNone}</span>
+          <Kpi label={t.kpiSavedEst} value={usd(saved)} valueClass="text-brand-green">
+            <span className="text-ink-muted">
+              {verifiedFixes > 0 ? t.savedVerified.replace("{n}", String(verifiedFixes)) : t.savedNone}
+            </span>
           </Kpi>
         </div>
 

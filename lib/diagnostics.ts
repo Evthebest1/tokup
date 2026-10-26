@@ -1,5 +1,6 @@
 import "server-only";
 import { cache } from "react";
+import { routeModelVerified, type RouteModelPayload } from "@/lib/apply";
 import type { CatalogEntry } from "@/lib/catalog";
 import { loadCatalog } from "@/lib/ingest/store";
 import { runRules } from "@/lib/rules";
@@ -65,17 +66,53 @@ export async function runDiagnostics(ws: string, now = new Date()) {
   return findings.length;
 }
 
-// Re-run only when the last run is stale, so page loads stay cheap. cache():
-// the layout and the page render in parallel; both await the same run.
+// Re-run only when the last run is stale, so page loads stay cheap. Pending
+// fixes are checked on every load (one small query) so "applied" shows up as
+// soon as telemetry proves it. cache(): layout and page share one run.
 export const ensureFreshDiagnostics = cache(async (ws: string, ranAt: string | null) => {
-  if (ranAt && Date.now() - Date.parse(ranAt) < RERUN_AFTER_MINUTES * 60_000) return;
   try {
+    await verifyAppliedFixes(ws);
+    if (ranAt && Date.now() - Date.parse(ranAt) < RERUN_AFTER_MINUTES * 60_000) return;
     await runDiagnostics(ws);
   } catch (e) {
     // A failed run must not take the dashboard down; the next load retries.
-    console.error("runDiagnostics failed", { ws, message: (e as Error).message });
+    console.error("diagnostics refresh failed", { ws, message: (e as Error).message });
   }
 });
+
+// Marks a pending fix applied once telemetry shows it took effect.
+export async function verifyAppliedFixes(ws: string) {
+  const db = serviceClient();
+  const { data: pending, error } = await db
+    .from("applied_actions")
+    .select("id, finding_id, payload, applied_at")
+    .eq("workspace_id", ws)
+    .eq("action", "route_model")
+    .is("verified_at", null)
+    .is("reverted_at", null);
+  if (error) throw new Error(`applied_actions: ${error.message}`);
+
+  for (const a of pending ?? []) {
+    const payload = a.payload as RouteModelPayload;
+    let q = db
+      .from("api_requests")
+      .select("ts, model, sessions!inner(project)")
+      .eq("workspace_id", ws)
+      .gt("ts", a.applied_at)
+      .limit(500);
+    q = payload.project == null ? q.is("sessions.project", null) : q.eq("sessions.project", payload.project);
+    const { data: reqs, error: reqErr } = await q;
+    if (reqErr) throw new Error(`verify fix: ${reqErr.message}`);
+    const rows = (reqs ?? []).map((r) => {
+      const s = r.sessions as unknown as { project: string | null } | { project: string | null }[];
+      return { ts: r.ts, model: r.model, project: (Array.isArray(s) ? s[0]?.project : s?.project) ?? null };
+    });
+    if (!routeModelVerified(payload, a.applied_at, rows)) continue;
+    const now = new Date().toISOString();
+    await db.from("applied_actions").update({ verified_at: now }).eq("id", a.id);
+    await db.from("findings").update({ status: "applied", updated_at: now }).eq("id", a.finding_id);
+  }
+}
 
 type ReqRow = {
   session_id: string; ts: string; model: string; input_tokens: number; output_tokens: number;

@@ -1,5 +1,6 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import type { RouteModelPayload } from "@/lib/apply";
 import type { CatalogEntry } from "@/lib/catalog";
 import { usd } from "@/lib/format";
 import type { AppCopy } from "@/lib/i18n/app";
@@ -32,6 +33,34 @@ export async function readOpenFindings(db: SupabaseClient, ws: string, limit = 1
       SEVERITY_RANK[a.severity] - SEVERITY_RANK[b.severity] ||
       Number(b.est_weekly_savings_usd ?? 0) - Number(a.est_weekly_savings_usd ?? 0),
   );
+}
+
+export type AppliedFix = FindingRow & {
+  action: { payload: RouteModelPayload; applied_at: string; verified_at: string | null; reverted_at: string | null };
+};
+
+// Fixes the admin applied: pending verification or verified, newest first.
+// Reverted ones drop back to open findings, so they aren't listed here.
+export async function readAppliedFixes(db: SupabaseClient, ws: string): Promise<AppliedFix[]> {
+  const [findings, actions] = await Promise.all([
+    db
+      .from("findings")
+      .select("id, rule_id, severity, params, est_weekly_savings_usd, fix_kind, status, updated_at")
+      .eq("workspace_id", ws)
+      .in("status", ["pending_verification", "applied"]),
+    db
+      .from("applied_actions")
+      .select("finding_id, payload, applied_at, verified_at, reverted_at")
+      .eq("workspace_id", ws)
+      .is("reverted_at", null)
+      .order("applied_at", { ascending: false }),
+  ]);
+  if (findings.error || actions.error) throw new Error(`applied fixes: ${(findings.error ?? actions.error)!.message}`);
+  const byFinding = new Map((actions.data ?? []).map((a) => [a.finding_id, a]));
+  return ((findings.data ?? []) as FindingRow[])
+    .filter((f) => byFinding.has(f.id))
+    .map((f) => ({ ...f, action: byFinding.get(f.id) as AppliedFix["action"] }))
+    .sort((a, b) => b.action.applied_at.localeCompare(a.action.applied_at));
 }
 
 // Fills a rule's localized templates from the numbers stored on the finding.

@@ -4,13 +4,16 @@ import { SeverityTag } from "@/components/dashboard/severity-tag";
 import { btnGhost, card } from "@/components/dashboard/ui";
 import { developerName, readCatalog, readDevelopers } from "@/lib/dashboard";
 import { ensureFreshDiagnostics } from "@/lib/diagnostics";
-import { readOpenFindings, renderFinding } from "@/lib/findings";
+import { routeModelPayload } from "@/lib/apply";
+import { readAppliedFixes, readOpenFindings, renderFinding } from "@/lib/findings";
 import { dateTime, usd } from "@/lib/format";
 import { app } from "@/lib/i18n/app";
 import { getLang } from "@/lib/i18n/lang";
+import { modelLabel } from "@/lib/usage";
 import { cn } from "@/lib/utils";
 import { currentWorkspace } from "@/lib/workspace";
 import { dismissFinding } from "./actions";
+import { ApplyFixPanel, RevertButton } from "./fix-controls";
 
 const SEVERITIES = ["high", "medium", "low"] as const;
 
@@ -21,8 +24,9 @@ export default async function Diagnostics({ searchParams }: { searchParams: Prom
   const { supabase: db, workspace } = await currentWorkspace();
   await ensureFreshDiagnostics(workspace.id, workspace.diagnostics_ran_at);
 
-  const [findings, catalog, devs, ranAt] = await Promise.all([
+  const [findings, applied, catalog, devs, ranAt] = await Promise.all([
     readOpenFindings(db, workspace.id),
+    readAppliedFixes(db, workspace.id),
     readCatalog(db),
     readDevelopers(db, workspace.id),
     db.from("workspaces").select("diagnostics_ran_at").eq("id", workspace.id).single(),
@@ -31,6 +35,29 @@ export default async function Diagnostics({ searchParams }: { searchParams: Prom
   const devName = (id: string | null) => (id ? (devMap.get(id) ?? t.unknownDev) : t.unknownDev);
   const shown = SEVERITIES.includes(severity as never) ? findings.filter((f) => f.severity === severity) : findings;
   const checkedAt = ranAt.data?.diagnostics_ran_at ? dateTime(ranAt.data.diagnostics_ran_at, lang) : null;
+
+  // Server-rendered instructions for the one mechanical fix in v1 (model routing).
+  const ApplyPanel = ({ f }: { f: (typeof findings)[number] }) => {
+    const payload = routeModelPayload(f.params);
+    const file = payload.project ? `.claude/settings.json (${payload.project})` : "~/.claude/settings.json";
+    const from = modelLabel(payload.fromModel, catalog);
+    const to = modelLabel(payload.toModel, catalog);
+    return (
+      <ApplyFixPanel
+        id={f.id}
+        payload={payload}
+        c={{
+          applyFix: t.applyFix,
+          intro: t.applyIntro.replace("{file}", file),
+          merge: t.applyMerge.replace("{from}", from),
+          confirm: t.applyConfirm,
+          next: t.applyNext.replace("{to}", to),
+          copy: t.copy,
+          copied: t.copied,
+        }}
+      />
+    );
+  };
 
   return (
     <>
@@ -94,13 +121,49 @@ export default async function Diagnostics({ searchParams }: { searchParams: Prom
                       </div>
                     )}
                   </div>
-                  <form action={dismissFinding.bind(null, f.id)} className="shrink-0">
-                    <button className={btnGhost}>{t.dismiss}</button>
-                  </form>
+                  <div className="flex shrink-0 flex-col items-start gap-2 sm:items-end">
+                    <div className="flex gap-2">
+                      <form action={dismissFinding.bind(null, f.id)}>
+                        <button className={btnGhost}>{t.dismiss}</button>
+                      </form>
+                    </div>
+                    {f.fix_kind === "apply" && f.rule_id === "oversized_model" && <ApplyPanel f={f} />}
+                  </div>
                 </li>
               );
             })}
           </ul>
+        )}
+
+        {applied.length > 0 && (
+          <section className="flex flex-col gap-3">
+            <h2 className="m-0 mt-2 text-sm font-semibold text-ink-muted">{t.appliedTitle}</h2>
+            <ul className="m-0 flex list-none flex-col gap-3 p-0">
+              {applied.map((f) => {
+                const copy = renderFinding(f, t, { devName, catalog, lang });
+                const verified = f.action.verified_at;
+                return (
+                  <li key={f.id} className={`${card} flex flex-col gap-3 p-[18px] sm:flex-row sm:items-center sm:gap-3.5`}>
+                    <span
+                      className={cn(
+                        "inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium",
+                        verified ? "bg-brand-green text-on-green" : "bg-surface-300 text-ink-muted",
+                      )}
+                    >
+                      {verified
+                        ? t.statusVerified.replace("{when}", dateTime(verified, lang))
+                        : t.statusPending.replace("{to}", modelLabel(f.action.payload.toModel, catalog))}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <div className="text-sm font-semibold text-ink">{copy.title}</div>
+                      <div className="mt-1 text-[13px] text-ink-muted">{copy.sub}</div>
+                    </div>
+                    <RevertButton id={f.id} label={t.revert} confirmText={t.revertConfirm} />
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
         )}
       </main>
     </>

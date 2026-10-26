@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { CodeBlock } from "@/components/dashboard/code-block";
 import { btnGhost, btnPrimary } from "@/components/dashboard/ui";
 import type { AppCopy } from "@/lib/i18n/app";
 import { generateIngestToken } from "./actions";
@@ -73,24 +74,6 @@ export function ConnectClaudeCode({ t, endpoint, activeSince }: { t: AppCopy; en
         <p className="m-0 text-[13px] text-ink">{t.setupStep2}</p>
         <p className="m-0 text-[13px] text-ink">{t.setupStep3}</p>
       </div>
-    </div>
-  );
-}
-
-function CodeBlock({ code, copy, copied }: { code: string; copy: string; copied: string }) {
-  const [done, setDone] = useState(false);
-  return (
-    <div className="relative">
-      <pre className="m-0 overflow-x-auto rounded-md border border-line bg-surface-100 p-4 pr-20 font-mono text-xs leading-relaxed text-ink">
-        {code}
-      </pre>
-      <button
-        type="button"
-        onClick={() => navigator.clipboard.writeText(code).then(() => { setDone(true); setTimeout(() => setDone(false), 1500); })}
-        className="absolute top-2 right-2 rounded-sm border border-line bg-surface-200 px-2.5 py-1 text-xs font-semibold text-ink-muted hover:text-ink"
-      >
-        {done ? copied : copy}
-      </button>
     </div>
   );
 }
