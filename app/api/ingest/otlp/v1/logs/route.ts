@@ -2,7 +2,8 @@
 // exports (OTLP/HTTP, JSON encoding). Claude Code appends /v1/logs to the
 // OTEL_EXPORTER_OTLP_ENDPOINT we give admins (…/api/ingest/otlp).
 import { gunzipSync } from "node:zlib";
-import { NextResponse, type NextRequest } from "next/server";
+import { after, NextResponse, type NextRequest } from "next/server";
+import { maybeCheckBudgetAlerts } from "@/lib/alerts";
 import { findEntry, priceRequest } from "@/lib/catalog";
 import { parseLogs, type OtlpLogsPayload } from "@/lib/ingest/otlp";
 import { loadCatalog, workspaceForToken } from "@/lib/ingest/store";
@@ -55,6 +56,10 @@ export async function POST(req: NextRequest) {
     // 503 makes the OTLP exporter retry; ingest_batch is idempotent.
     return fail(503, "temporarily unavailable");
   }
+  // After the response: never slows or fails the exporter.
+  after(() =>
+    maybeCheckBudgetAlerts(ws).catch((e) => console.error("budget alerts failed", { ws, message: (e as Error).message })),
+  );
   // OTLP success response (ExportLogsServiceResponse).
   return NextResponse.json({});
 }

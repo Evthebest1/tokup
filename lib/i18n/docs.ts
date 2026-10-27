@@ -1,0 +1,237 @@
+// Copy for the public /docs getting-started guide.
+// Inline syntax in strings: `code` renders mono, [label](href) renders a link.
+
+// Mirrors snippet() in app/(app)/app/settings/connect-claude-code.tsx — keep in sync.
+export const SETUP_SNIPPET = JSON.stringify(
+  {
+    env: {
+      CLAUDE_CODE_ENABLE_TELEMETRY: "1",
+      OTEL_LOGS_EXPORTER: "otlp",
+      OTEL_METRICS_EXPORTER: "none",
+      OTEL_EXPORTER_OTLP_PROTOCOL: "http/json",
+      OTEL_EXPORTER_OTLP_ENDPOINT: "https://tokup.dev/api/ingest/otlp",
+      OTEL_EXPORTER_OTLP_HEADERS: "Authorization=Bearer <your-ingestion-token>",
+      OTEL_RESOURCE_ATTRIBUTES: "tokup.project=my-project",
+    },
+  },
+  null,
+  2,
+);
+
+export type DocBlock = { p: string } | { ul: string[] } | { code: string } | { h3: string };
+export type DocSection = { id: string; title: string; blocks: DocBlock[] };
+
+const en = {
+  title: "Getting started with Tokup",
+  intro: "Everything you need to connect Claude Code, read your diagnostics and keep spend under budget.",
+  tocLabel: "On this page",
+  homeLabel: "Tokup home",
+  copy: "Copy",
+  copied: "Copied",
+  sections: [
+    {
+      id: "what",
+      title: "What Tokup does",
+      blocks: [
+        { p: "Tokup shows where your team's Claude Code tokens and dollars go — by developer, project, session and model. It diagnoses wasteful patterns, estimates what fixing them saves, and forecasts month-end spend against your budgets." },
+        { p: "It reads Claude Code's built-in OpenTelemetry export: token counts and costs per request. Never your prompts or code." },
+      ],
+    },
+    {
+      id: "account",
+      title: "Create an account",
+      blocks: [
+        { p: "Go to [Create your account](/sign-up) and enter your email: we send a sign-in link, so there's no password. You can also continue with Google. Each account gets its own workspace." },
+      ],
+    },
+    {
+      id: "connect",
+      title: "Connect Claude Code",
+      blocks: [
+        { h3: "1. Generate an ingestion token" },
+        { p: "In the app, open Settings and generate an ingestion token. Each developer's Claude Code sends usage with it, so treat it like a password. It's shown only once — copy it right away. If you lose it, generate a new one; that immediately disconnects every machine using the old token." },
+        { h3: "2. Add the env block" },
+        { p: "Add this to each developer's `~/.claude/settings.json` (merge it into an existing `\"env\"` block if there is one), replacing the placeholder with your token. Settings shows the same block with your token already filled in." },
+        { code: SETUP_SNIPPET },
+        { p: "Rolling out to a whole team? Put the same `\"env\"` block in your Claude Code managed settings instead, so every machine gets it automatically." },
+        { h3: "3. Tag projects (optional)" },
+        { p: "Change `tokup.project=my-project` in `OTEL_RESOURCE_ATTRIBUTES` to your project's name so spend splits by project. Usage without it shows as untagged." },
+        { h3: "4. Start a new session" },
+        { p: "Start a new Claude Code session. Usage shows up on the Overview within seconds of the next request." },
+      ],
+    },
+    {
+      id: "data",
+      title: "What data is sent and stored",
+      blocks: [
+        { p: "Metrics export is off (`OTEL_METRICS_EXPORTER=none`); Tokup reads only Claude Code's per-request log events. For each request it stores:" },
+        {
+          ul: [
+            "The developer's email address, or an anonymous user ID if no email is sent",
+            "Session ID, project name and terminal type",
+            "Model, token counts (input, output, cache reads and writes), cost and duration",
+            "Tool names, with success or failure",
+          ],
+        },
+        { p: "Tokup does not store prompts, code, file contents or model responses. Any other fields your configuration sends are discarded on receipt. Ingestion tokens are stored only as hashes. Details in the [Privacy Policy](/privacy)." },
+      ],
+    },
+    {
+      id: "diagnostics",
+      title: "Diagnostics",
+      blocks: [
+        { p: "Tokup runs five rules over the last 7 days of usage — when you open the dashboard (if the last run is over an hour old) and once a day:" },
+        {
+          ul: [
+            "Session left open — a long session left idle, then resumed, that makes up a large share of its developer's weekly spend. A resumed session re-sends its whole context.",
+            "Large context re-sent without caching — a session that repeatedly sends a large prompt that isn't served from cache.",
+            "Cache-cost spike — a day whose cost jumped to several times the typical day, driven mostly by cache reads and writes.",
+            "Top-tier model for short tasks — short, low-output sessions on a top-tier model that recur in a project; a cheaper model would do.",
+            "Unusually expensive session — the week's most expensive session that no other rule explains, far above the typical one. No savings estimate, since there's no known cause.",
+          ],
+        },
+        { p: "The thresholds behind these rules are provisional starting points and will be retuned on real usage." },
+        { h3: "Apply vs. Recommend" },
+        { p: "Most findings are recommendations: Tokup explains the fix and you follow it, or dismiss the finding. The model finding can be applied: Tokup shows the exact settings change — a `\"model\"` line in the project's `.claude/settings.json`, or in `~/.claude/settings.json` for untagged usage." },
+        { p: "Make the change, then click “I've made this change”. Tokup watches incoming usage and marks the fix verified once it sees the suggested model in use. Savings from verified fixes are shown as estimates. Revert marks a fix as reverted — remember to remove the line from your settings too." },
+      ],
+    },
+    {
+      id: "budgets",
+      title: "Budgets & forecasts",
+      blocks: [
+        { p: "A budget is a monthly cap in dollars or tokens that applies to the whole workspace, one project or one developer. You can also set an optional per-session ceiling (USD) that flags any single Claude Code session costing more." },
+        { p: "Each budget gets a month-end forecast with two lines:" },
+        {
+          ul: [
+            "As-is: spend so far this month, plus the daily rate over the trailing 7 days times the days left.",
+            "If fixed: the as-is forecast minus the estimated weekly savings of open findings in the budget's scope (dollar budgets only).",
+          ],
+        },
+        { p: "A budget is on track, at risk (the forecast exceeds the cap) or over. Tokup emails workspace admins when spend crosses a budget's alert threshold or the forecast exceeds the budget." },
+      ],
+    },
+    {
+      id: "account-data",
+      title: "Account & data",
+      blocks: [
+        { p: "In Settings you can download your data as JSON, or delete your account. Deleting is permanent: it removes your account, your workspace, all usage data, diagnostics, budgets and applied fixes, and your ingestion token — Claude Code stops sending usage to Tokup." },
+        { p: "See the [Privacy Policy](/privacy), [Terms](/terms) and [Data Processing Agreement](/dpa)." },
+      ],
+    },
+    {
+      id: "contact",
+      title: "Contact",
+      blocks: [{ p: "Questions or feedback: [hello@tokup.dev](mailto:hello@tokup.dev)." }],
+    },
+  ] as DocSection[],
+};
+
+const fr: typeof en = {
+  title: "Bien démarrer avec Tokup",
+  intro: "Tout ce qu'il faut pour connecter Claude Code, lire vos diagnostics et garder la dépense dans le budget.",
+  tocLabel: "Sur cette page",
+  homeLabel: "Accueil Tokup",
+  copy: "Copier",
+  copied: "Copié",
+  sections: [
+    {
+      id: "what",
+      title: "Ce que fait Tokup",
+      blocks: [
+        { p: "Tokup montre où partent les tokens et les dollars Claude Code de votre équipe — par développeur, projet, session et modèle. Il détecte les usages coûteux, estime ce que leur correction fait économiser et prévoit la dépense de fin de mois face à vos budgets." },
+        { p: "Il lit l'export OpenTelemetry intégré de Claude Code : nombre de tokens et coût par requête. Jamais vos prompts ni votre code." },
+      ],
+    },
+    {
+      id: "account",
+      title: "Créer un compte",
+      blocks: [
+        { p: "Allez sur [Créer un compte](/sign-up) et saisissez votre e-mail : nous envoyons un lien de connexion, sans mot de passe. Vous pouvez aussi continuer avec Google. Chaque compte a son propre espace de travail." },
+      ],
+    },
+    {
+      id: "connect",
+      title: "Connecter Claude Code",
+      blocks: [
+        { h3: "1. Générer un token d'ingestion" },
+        { p: "Dans l'application, ouvrez Paramètres et générez un token d'ingestion. Le Claude Code de chaque développeur envoie son usage avec ce token : traitez-le comme un mot de passe. Il n'est affiché qu'une fois — copiez-le tout de suite. Si vous le perdez, générez-en un nouveau ; cela déconnecte immédiatement toutes les machines qui utilisent l'ancien." },
+        { h3: "2. Ajouter le bloc env" },
+        { p: "Ajoutez ceci au fichier `~/.claude/settings.json` de chaque développeur (à fusionner dans un bloc `\"env\"` existant le cas échéant), en remplaçant le texte provisoire par votre token. Paramètres affiche le même bloc avec votre token déjà rempli." },
+        { code: SETUP_SNIPPET },
+        { p: "Déploiement pour toute l'équipe ? Placez le même bloc `\"env\"` dans les paramètres gérés (managed settings) de Claude Code pour que chaque machine le reçoive automatiquement." },
+        { h3: "3. Identifier les projets (facultatif)" },
+        { p: "Remplacez `tokup.project=my-project` dans `OTEL_RESOURCE_ATTRIBUTES` par le nom de votre projet pour répartir la dépense par projet. Sans cela, l'usage apparaît comme non identifié." },
+        { h3: "4. Lancer une nouvelle session" },
+        { p: "Lancez une nouvelle session Claude Code. L'usage apparaît dans la vue d'ensemble quelques secondes après la requête suivante." },
+      ],
+    },
+    {
+      id: "data",
+      title: "Données envoyées et conservées",
+      blocks: [
+        { p: "L'export des métriques est désactivé (`OTEL_METRICS_EXPORTER=none`) ; Tokup ne lit que les événements de log par requête de Claude Code. Pour chaque requête, il conserve :" },
+        {
+          ul: [
+            "L'adresse e-mail du développeur, ou un identifiant anonyme si aucun e-mail n'est envoyé",
+            "L'identifiant de session, le nom du projet et le type de terminal",
+            "Le modèle, le nombre de tokens (entrée, sortie, lectures et écritures de cache), le coût et la durée",
+            "Le nom des outils utilisés, avec succès ou échec",
+          ],
+        },
+        { p: "Tokup ne conserve ni prompts, ni code, ni contenu de fichiers, ni réponses du modèle. Tout autre champ envoyé par votre configuration est supprimé à la réception. Les tokens d'ingestion ne sont conservés que sous forme de hachage. Détails dans la [Politique de confidentialité](/privacy)." },
+      ],
+    },
+    {
+      id: "diagnostics",
+      title: "Diagnostics",
+      blocks: [
+        { p: "Tokup applique cinq règles aux 7 derniers jours d'usage — à l'ouverture du tableau de bord (si la dernière analyse date de plus d'une heure) et une fois par jour :" },
+        {
+          ul: [
+            "Session restée ouverte — une longue session laissée inactive puis reprise, qui pèse lourd dans la dépense hebdomadaire de son développeur. Une session reprise renvoie tout son contexte.",
+            "Gros contexte renvoyé sans mise en cache — une session qui envoie à répétition un long prompt non servi par le cache.",
+            "Pic de coût du cache — un jour dont le coût atteint plusieurs fois celui d'un jour normal, surtout à cause des lectures et écritures de cache.",
+            "Modèle haut de gamme pour des tâches courtes — des sessions courtes, avec peu de sortie, sur un modèle haut de gamme, qui se répètent dans un projet ; un modèle moins cher suffirait.",
+            "Session anormalement coûteuse — la session la plus chère de la semaine qu'aucune autre règle n'explique, très au-dessus d'une session typique. Pas d'estimation d'économies, faute de cause identifiée.",
+          ],
+        },
+        { p: "Les seuils de ces règles sont provisoires et seront réajustés sur l'usage réel." },
+        { h3: "Appliquer ou recommander" },
+        { p: "La plupart des constats sont des recommandations : Tokup explique le correctif et vous l'appliquez, ou vous ignorez le constat. Le constat sur le modèle peut être appliqué : Tokup montre le changement exact — une ligne `\"model\"` dans le `.claude/settings.json` du projet, ou dans `~/.claude/settings.json` pour l'usage non identifié." },
+        { p: "Faites le changement, puis cliquez sur « J'ai fait ce changement ». Tokup surveille l'usage entrant et marque le correctif comme vérifié dès qu'il voit le modèle suggéré utilisé. Les économies des correctifs vérifiés sont affichées comme des estimations. Annuler marque un correctif comme annulé — pensez aussi à retirer la ligne de vos paramètres." },
+      ],
+    },
+    {
+      id: "budgets",
+      title: "Budgets et prévisions",
+      blocks: [
+        { p: "Un budget est un plafond mensuel en dollars ou en tokens, appliqué à tout l'espace de travail, à un projet ou à un développeur. Vous pouvez aussi fixer un plafond par session (facultatif, en USD) qui signale toute session Claude Code qui coûte plus." },
+        { p: "Chaque budget a une prévision de fin de mois sur deux lignes :" },
+        {
+          ul: [
+            "En l'état : la dépense du mois à ce jour, plus le rythme quotidien des 7 derniers jours multiplié par les jours restants.",
+            "Si corrigé : la prévision en l'état moins les économies hebdomadaires estimées des constats ouverts dans le périmètre du budget (budgets en dollars uniquement).",
+          ],
+        },
+        { p: "Un budget est dans les clous, à risque (la prévision dépasse le plafond) ou dépassé. Tokup envoie un e-mail aux administrateurs de l'espace de travail quand la dépense franchit le seuil d'alerte d'un budget ou que la prévision dépasse le budget." },
+      ],
+    },
+    {
+      id: "account-data",
+      title: "Compte et données",
+      blocks: [
+        { p: "Dans Paramètres, vous pouvez télécharger vos données au format JSON ou supprimer votre compte. La suppression est définitive : elle efface votre compte, votre espace de travail, toutes les données d'usage, diagnostics, budgets et correctifs appliqués, ainsi que votre token d'ingestion — Claude Code n'envoie plus d'usage à Tokup." },
+        { p: "Voir la [Politique de confidentialité](/privacy), les [Conditions d'utilisation](/terms) et l'[Accord de traitement des données](/dpa)." },
+      ],
+    },
+    {
+      id: "contact",
+      title: "Contact",
+      blocks: [{ p: "Questions ou retours : [hello@tokup.dev](mailto:hello@tokup.dev)." }],
+    },
+  ],
+};
+
+export const docs = { en, fr };
+export type DocsCopy = typeof en;

@@ -12,6 +12,7 @@ export type Budget = {
   cap_usd: number | null;
   cap_tokens: number | null;
   session_cap_usd: number | null;
+  alert_thresholds: number[];
 };
 
 // Findings carry project / developer in params; a budget's "if fixed" line
@@ -33,7 +34,7 @@ export async function readBudgetViews(db: SupabaseClient, ws: string, findings: 
   const w = monthWindow(now);
   const from = new Date(w.start.getTime() - TRAILING_DAYS * 86_400_000);
   const [budgets, rows, sessions] = await Promise.all([
-    db.from("budgets").select("id, name, scope, scope_value, cap_usd, cap_tokens, session_cap_usd").eq("workspace_id", ws).order("created_at"),
+    db.from("budgets").select("id, name, scope, scope_value, cap_usd, cap_tokens, session_cap_usd, alert_thresholds").eq("workspace_id", ws).order("created_at"),
     db.rpc("usage_daily_by_scope", { ws, p_from: from.toISOString(), p_to: now.toISOString() }),
     db.from("session_stats").select("project, developer_id, cost_usd").eq("workspace_id", ws).gte("started_at", w.start.toISOString()).limit(2000),
   ]);

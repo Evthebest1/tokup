@@ -1,5 +1,6 @@
 import { timingSafeEqual } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
+import { checkBudgetAlerts } from "@/lib/alerts";
 import { runDiagnostics } from "@/lib/diagnostics";
 import { LOOKBACK_DAYS } from "@/lib/rules/thresholds";
 import { serviceClient } from "@/lib/supabase/service";
@@ -30,7 +31,9 @@ export async function GET(req: NextRequest) {
   const results = [];
   for (const { workspace_id } of data ?? []) {
     try {
-      results.push({ workspace_id, findings: await runDiagnostics(workspace_id) });
+      const findings = await runDiagnostics(workspace_id);
+      // Fresh findings first, so alert emails quote the current "if fixed" forecast.
+      results.push({ workspace_id, findings, alerts: await checkBudgetAlerts(workspace_id) });
     } catch (e) {
       console.error("cron runDiagnostics failed", { workspace_id, message: (e as Error).message });
       results.push({ workspace_id, error: true });

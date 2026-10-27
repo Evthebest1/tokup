@@ -63,7 +63,7 @@ function Header({ t, lang }: P & { lang: Lang }) {
           <a href="#fleet" className={navLink}>{t.navFleet}</a>
           <a href="#roi" className={navLink}>{t.navRoi}</a>
           <a href="#pricing" className={navLink}>{t.navPricing}</a>
-          <a href="#" className={navLink}>{t.navDocs}</a>
+          <Link href="/docs" className={navLink}>{t.navDocs}</Link>
         </nav>
         <div className="flex shrink-0 flex-nowrap items-center gap-2 whitespace-nowrap sm:gap-2.5">
           <LangToggle lang={lang} label={t.langToggleLabel} />
@@ -500,8 +500,8 @@ function Footer({ t }: P) {
   const link = "text-sm text-ink-muted hover:text-brand-green";
   const cols = [
     { head: t.colProduct, links: [[t.linkHowItWorks, "#pillars"], [t.navFleet, "#fleet"], [t.navPricing, "#pricing"]] },
-    { head: t.colCompany, links: [[t.linkAbout, "#"], ["@evan.log", "#"], [t.linkContact, "#contact"]] },
-    { head: t.colLegal, links: [[t.linkPrivacy, "/privacy"], [t.linkTerms, "#"], [t.linkCookies, "#"], [t.linkDpa, "#"]] },
+    { head: t.colCompany, links: [[t.navDocs, "/docs"], [t.linkContact, "#contact"]] },
+    { head: t.colLegal, links: [[t.linkPrivacy, "/privacy"], [t.linkTerms, "/terms"], [t.linkCookies, "/cookies"], [t.linkDpa, "/dpa"]] },
   ];
   return (
     <footer className="w-full border-t border-line pt-14 pb-8">

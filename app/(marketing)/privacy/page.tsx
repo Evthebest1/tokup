@@ -1,29 +1,20 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Logo } from "@/components/brand/logo";
-import { wrap } from "@/components/marketing/ui";
+import { LegalPage, Mail, a, h2, p, ul } from "@/components/marketing/legal";
 
 export const metadata: Metadata = { title: "Privacy Policy — Tokup" };
 
 const UPDATED = "27 October 2026"; // bump on every content change
-const CONTACT = "hello@tokup.dev";
-
-const h2 = "mt-10 mb-3 text-xl font-semibold text-ink";
-const p = "my-3 text-[15px] leading-relaxed text-ink-muted";
-const ul = "my-3 list-disc space-y-1.5 pl-6 text-[15px] leading-relaxed text-ink-muted";
 
 export default function PrivacyPage() {
   return (
-    <main className={`${wrap} max-w-[760px] py-12`}>
-      <Link href="/" aria-label="Tokup home"><Logo size="sm" /></Link>
-      <h1 className="mt-10 mb-2 text-[32px] font-bold leading-tight text-ink">Privacy Policy</h1>
-      <p className="text-sm text-ink-faint">Last updated: {UPDATED}</p>
+    <LegalPage title="Privacy Policy" updated={UPDATED}>
 
       <p className={p}>
         Tokup (&quot;we&quot;, &quot;us&quot;) helps teams understand and reduce the token spend of AI coding tools.
         This policy explains what personal data we collect through tokup.dev, why, and what rights you have.
         Tokup is operated by Evan Budd, Paris, France, who is the data controller. Contact:{" "}
-        <a className="text-brand-green" href={`mailto:${CONTACT}`}>{CONTACT}</a>.
+        <Mail />.
       </p>
 
       <h2 className={h2}>1. Data we collect</h2>
@@ -60,7 +51,7 @@ export default function PrivacyPage() {
         If you choose &quot;Continue with Google&quot;, we request only your basic profile (email, name, profile picture) to
         create and identify your account. We do not access any other Google data. Our use of information received from
         Google APIs adheres to the{" "}
-        <a className="text-brand-green" href="https://developers.google.com/terms/api-services-user-data-policy">
+        <a className={a} href="https://developers.google.com/terms/api-services-user-data-policy">
           Google API Services User Data Policy
         </a>
         , including the Limited Use requirements. Google user data is not shared with third parties except the
@@ -83,7 +74,8 @@ export default function PrivacyPage() {
       <h2 className={h2}>6. Cookies</h2>
       <p className={p}>
         We use only strictly necessary storage: a session cookie to keep you signed in, a cookie for your language, and
-        your browser&apos;s local storage for your light/dark theme. No advertising or third-party tracking cookies.
+        your browser&apos;s local storage for your light/dark theme. No advertising or third-party tracking cookies. See
+        our <Link className={a} href="/cookies">Cookie Policy</Link> for the full list.
       </p>
 
       <h2 className={h2}>7. Retention</h2>
@@ -97,8 +89,9 @@ export default function PrivacyPage() {
       <h2 className={h2}>8. Your rights</h2>
       <p className={p}>
         Under the GDPR you can access, correct, delete or export your data, and object to or restrict its processing.
-        Email <a className="text-brand-green" href={`mailto:${CONTACT}`}>{CONTACT}</a> and we will respond within one
-        month. You can also lodge a complaint with the CNIL (cnil.fr).
+        You can download a copy of your data at any time from Settings in the app (&quot;Download my data&quot;, a JSON
+        export). For any request, email <Mail /> and we will respond within one month. You can also lodge a complaint
+        with the CNIL (cnil.fr).
       </p>
 
       <h2 className={h2}>9. Security</h2>
@@ -112,6 +105,6 @@ export default function PrivacyPage() {
 
       <h2 className={h2}>11. Changes</h2>
       <p className={p}>We will update the date above when this policy changes, and notify account holders of material changes by email.</p>
-    </main>
+    </LegalPage>
   );
 }

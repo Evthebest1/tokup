@@ -97,7 +97,7 @@ const en = {
   formInvalid: "Please fill in your name, a valid email and a message.",
   footerTagline: "Token spend, understood — for teams running AI coding tools.",
   colProduct: "Product", colCompany: "Company", colLegal: "Legal",
-  linkHowItWorks: "How it works", linkAbout: "About", linkContact: "Contact",
+  linkHowItWorks: "How it works", linkContact: "Contact",
   linkPrivacy: "Privacy Policy", linkTerms: "Terms of Service", linkCookies: "Cookie Policy", linkDpa: "Data Processing Addendum",
   copyright: "© 2026 Tokup. All rights reserved.",
 };
@@ -196,7 +196,7 @@ const fr: typeof en = {
   formInvalid: "Merci d'indiquer votre nom, un e-mail valide et un message.",
   footerTagline: "Les dépenses en tokens, comprises — pour les équipes qui utilisent des outils de codage IA.",
   colProduct: "Produit", colCompany: "Entreprise", colLegal: "Mentions légales",
-  linkHowItWorks: "Comment ça marche", linkAbout: "À propos", linkContact: "Contact",
+  linkHowItWorks: "Comment ça marche", linkContact: "Contact",
   linkPrivacy: "Politique de confidentialité", linkTerms: "Conditions d'utilisation", linkCookies: "Politique de cookies", linkDpa: "Accord de traitement des données",
   copyright: "© 2026 Tokup. Tous droits réservés.",
 };

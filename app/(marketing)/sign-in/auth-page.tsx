@@ -51,7 +51,15 @@ export async function AuthPage({ mode, error }: { mode: AuthMode; error?: string
             )}
 
             <SignInForm t={t} mode={mode} linkError={error === "link" || error === "oauth" ? error : null} />
-            {signup && <p className="m-0 text-xs leading-relaxed text-ink-faint">{t.signUpLegal}</p>}
+            {signup && (
+              <p className="m-0 text-xs leading-relaxed text-ink-faint">
+                {t.signUpLegal.split(/({terms}|{privacy})/).map((part) =>
+                  part === "{terms}" ? <Link key={part} href="/terms" className="underline hover:text-ink">{t.legalTerms}</Link>
+                  : part === "{privacy}" ? <Link key={part} href="/privacy" className="underline hover:text-ink">{t.legalPrivacy}</Link>
+                  : part,
+                )}
+              </p>
+            )}
           </div>
 
           <p className="mt-5 text-center text-[13px] text-ink-muted">

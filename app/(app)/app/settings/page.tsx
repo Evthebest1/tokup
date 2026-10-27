@@ -1,6 +1,6 @@
 import { headers } from "next/headers";
 import { PageHeader } from "@/components/dashboard/page-header";
-import { card } from "@/components/dashboard/ui";
+import { btnGhost, card } from "@/components/dashboard/ui";
 import { readConnection } from "@/lib/dashboard";
 import { dateTime } from "@/lib/format";
 import { app } from "@/lib/i18n/app";
@@ -68,6 +68,13 @@ export default async function Settings() {
           <p className="m-0 mt-5 border-t border-line pt-4 text-xs text-ink-faint">
             {t.profileEmail} <span className="text-ink">{user.email}</span>
           </p>
+        </section>
+
+        <section className={`${card} p-6`}>
+          <h2 className="m-0 mb-1 text-[15px] font-semibold text-ink">{t.exportTitle}</h2>
+          <p className="m-0 mb-4 text-[13px] text-ink-muted">{t.exportSub}</p>
+          {/* Plain link, not next/link: it's a file download from a route handler. */}
+          <a href="/app/settings/export" download className={btnGhost}>{t.exportButton}</a>
         </section>
 
         {user.email && (
