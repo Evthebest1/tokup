@@ -11,6 +11,7 @@ import motion from "./motion.module.css";
 import { Reveal } from "./reveal";
 import { RoiCalculator } from "./roi-calculator";
 import { SiteHeader } from "./site-header";
+import { ToolLogo, type ToolLogoName } from "./tool-logos";
 import { btnOutline, btnPrimary, card, h2Lg, h2Md, tag, wrap } from "./ui";
 
 type P = { t: SiteCopy };
@@ -154,17 +155,31 @@ function PainQuotes({ t }: P) {
 
 /* ---------------- Logo strip ---------------- */
 function LogoStrip({ t }: P) {
-  const tools = ["Claude Code", "Codex CLI", "Cursor", "Windsurf", "Gemini CLI", t.plusMcp];
+  const tools: [ToolLogoName, string][] = [
+    ["Claude Code", "Claude Code"], ["Codex CLI", "Codex CLI"], ["Cursor", "Cursor"],
+    ["Windsurf", "Windsurf"], ["Gemini CLI", "Gemini CLI"], ["MCP", t.plusMcp],
+  ];
   return (
-    <section className="w-full border-y border-line py-8">
-      <div className={cn(wrap, "flex flex-col items-center gap-4 text-center")}>
-        <span className="text-xs font-medium tracking-[0.04em] text-ink-faint uppercase">{t.worksWith}</span>
-        <div className="flex flex-wrap justify-center gap-x-8 gap-y-3">
-          {tools.map((tool) => (
-            <span key={tool} className="font-mono text-sm font-semibold text-ink-muted">{tool}</span>
+    <section className="w-full border-y border-line bg-surface-200 py-12">
+      <div className={cn(wrap, "flex flex-col items-center gap-5 text-center")}>
+        <span className="text-sm font-semibold tracking-[0.04em] text-ink-muted uppercase">{t.worksWith}</span>
+        <div className="flex flex-wrap justify-center gap-3">
+          {tools.map(([logo, label], i) => (
+            <span key={label}
+              className={cn(
+                "inline-flex items-center gap-2.5 rounded-full border px-4 py-2.5 text-[15px] font-semibold",
+                // Only Claude Code is wired up today (worksWithNote); the rest read as roadmap.
+                i === 0 ? "border-brand-green bg-surface-100 text-ink"
+                  : i === tools.length - 1 ? "border-dashed border-line text-ink-muted"
+                  : "border-line bg-surface-100 text-ink-muted",
+              )}>
+              <ToolLogo name={logo} />
+              {label}
+              {i === 0 && <span className="size-2 rounded-full bg-brand-green" aria-hidden />}
+            </span>
           ))}
         </div>
-        <span className="text-xs text-ink-faint">{t.worksWithNote}</span>
+        <span className="text-sm text-ink-muted">{t.worksWithNote}</span>
       </div>
     </section>
   );
