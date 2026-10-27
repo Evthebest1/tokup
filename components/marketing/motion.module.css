@@ -36,7 +36,26 @@
 }
 
 /* Before the element scrolls into view, hold everything at its start frame. */
-.reveal[data-armed]:not([data-in]) :is(.slideIn, .dealIn, .msg, .msgText) {
+.reveal[data-in] .pop {
+  animation: pop calc(0.4s * var(--s, 1)) cubic-bezier(0.3, 1.6, 0.5, 1) both;
+  animation-delay: calc((var(--d, 0ms) + var(--i, 0) * 90ms) * var(--s, 1));
+}
+
+/* Marker stroke under a key phrase; box-decoration-break keeps it right when the phrase wraps. */
+.hl {
+  background: linear-gradient(transparent 62%, color-mix(in oklab, var(--brand-green) 30%, transparent) 62%) no-repeat 0 0 / 100% 100%;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.hl.reveal[data-in] {
+  animation: hlSweep calc(0.9s * var(--s, 1)) cubic-bezier(0.4, 0, 0.2, 1) both;
+  animation-delay: calc(250ms * var(--s, 1));
+}
+.hl.reveal[data-armed]:not([data-in]) {
+  background-size: 0% 100%;
+}
+
+.reveal[data-armed]:not([data-in]) :is(.slideIn, .dealIn, .pop, .msg, .msgText) {
   opacity: 0;
 }
 .reveal[data-armed]:not([data-in]) .growX {
@@ -110,6 +129,12 @@
 }
 @keyframes dealIn {
   from { opacity: 0; transform: translateY(28px) rotate(-2deg); }
+}
+@keyframes pop {
+  from { opacity: 0; transform: scale(0); }
+}
+@keyframes hlSweep {
+  from { background-size: 0% 100%; }
 }
 @keyframes fadeIn {
   from { opacity: 0; }

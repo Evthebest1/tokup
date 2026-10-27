@@ -21,6 +21,9 @@ const band = "w-full border-y border-line bg-surface-200 py-[88px]";
 const lead = "m-0 text-base leading-normal text-ink-muted";
 const hoverLift = "transition-[translate,border-color] duration-200 hover:-translate-y-0.5 hover:border-brand-green motion-reduce:hover:translate-y-0";
 const at = (i: number, d?: string) => ({ "--i": i, "--d": d }) as React.CSSProperties;
+/** Renders *phrase* segments of a copy string as scroll-triggered highlights. */
+const hl = (text: string) =>
+  text.split("*").map((part, i) => (i % 2 ? <Reveal key={i} as="span" className={motion.hl}>{part}</Reveal> : part));
 const Prompt = () => <span className="font-mono font-bold text-brand-green">&gt;_</span>;
 
 function Icon({ children, size = 20 }: { children: React.ReactNode; size?: number }) {
@@ -36,7 +39,7 @@ function SectionIntro({ tagText, title, sub, centered }: { tagText: string; titl
   return (
     <div className={cn("mb-12", centered ? "mx-auto max-w-[560px] text-center" : "max-w-[640px]")}>
       <div className={cn(tagGreen, "mb-4")}>{tagText}</div>
-      <h2 className={cn(h2Lg, "mb-3")}>{title}</h2>
+      <h2 className={cn(h2Lg, "mb-3")}>{hl(title)}</h2>
       <p className={lead}>{sub}</p>
     </div>
   );
@@ -96,7 +99,7 @@ function Hero({ t }: P) {
           <div className={tagGreen}>
             <span className="font-mono font-bold">&gt;_</span> {t.heroEyebrow}
           </div>
-          <h1 className="m-0 text-[40px] leading-[1.05] font-bold tracking-[-0.5px] text-ink sm:text-[56px]">{t.heroHeadline}</h1>
+          <h1 className="m-0 text-[40px] leading-[1.05] font-bold tracking-[-0.5px] text-ink sm:text-[56px]">{hl(t.heroHeadline)}</h1>
           <p className="m-0 max-w-[480px] text-base leading-normal text-ink-muted">{t.heroSub}</p>
           <div className="mt-2 flex flex-wrap gap-3">
             <Link href="/sign-up" className={btnPrimary}>{t.startFree}</Link>
@@ -214,7 +217,7 @@ function Fleet({ t }: P) {
       <div className={cn(wrap, "flex flex-wrap items-center gap-14")}>
         <div className="flex min-w-0 flex-[1_1_420px] flex-col gap-5">
           <div className={cn(tag, "bg-surface-300 text-brand-orange")}>{t.fleetTag}</div>
-          <h2 className={h2Md}>{t.fleetHeadline}</h2>
+          <h2 className={h2Md}>{hl(t.fleetHeadline)}</h2>
           <p className={lead}>{t.fleetSub}</p>
           <div className="flex flex-wrap gap-3">
             {envs.map((e) => (
@@ -265,7 +268,13 @@ function WhyNot({ t }: P) {
               className={cn(card, hoverLift, motion.dealIn, "relative flex min-w-0 flex-[1_1_300px] flex-col gap-3 overflow-hidden p-7 sm:min-w-[260px]")}>
               {/* Accent sweeps across once the card has landed. */}
               <span className={cn("absolute inset-x-0 top-0 h-[3px] bg-brand-green", motion.growX)} style={at(0, `${600 + i * 150}ms`)} aria-hidden />
-              <h3 className="m-0 text-base font-semibold text-ink">{q}</h3>
+              <h3 className="m-0 flex items-start gap-2.5 text-base font-semibold text-ink">
+                <span className={cn(motion.pop, "mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-signal-red/12 text-signal-red")}
+                  style={at(0, `${600 + i * 150}ms`)} aria-hidden>
+                  <svg width={10} height={10} viewBox="0 0 10 10" stroke="currentColor" strokeWidth={2} strokeLinecap="round"><path d="M2 2l6 6M8 2 2 8" /></svg>
+                </span>
+                {q}
+              </h3>
               <p className="m-0 grow text-sm leading-[1.55] text-ink-muted">{a}</p>
             </div>
           ))}
@@ -320,7 +329,7 @@ function Budgets({ t }: P) {
         </Reveal>
         <div className="flex min-w-0 flex-[1_1_420px] flex-col gap-5">
           <div className={tagGreen}>{t.budgetsTag}</div>
-          <h2 className={h2Md}>{t.budgetsHeadline}</h2>
+          <h2 className={h2Md}>{hl(t.budgetsHeadline)}</h2>
           <p className={lead}>{t.budgetsSub}</p>
           <Bullets items={[t.budgetsBullet1, t.budgetsBullet2, t.budgetsBullet3]} />
         </div>
@@ -341,7 +350,7 @@ function Chat({ t }: P) {
       <div className={cn(wrap, "flex flex-wrap items-center gap-14")}>
         <div className="flex min-w-0 flex-[1_1_420px] flex-col gap-5">
           <div className={tagGreen}>{t.chatTag}</div>
-          <h2 className={h2Md}>{t.chatHeadline}</h2>
+          <h2 className={h2Md}>{hl(t.chatHeadline)}</h2>
           <p className={lead}>{t.chatSub}</p>
         </div>
         <Reveal className="min-w-0 flex-[1_1_460px]">
