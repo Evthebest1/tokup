@@ -10,12 +10,29 @@ const paths = {
 
 export type ToolLogoName = keyof typeof paths | "Codex CLI";
 
+// Brand colours. Cursor, Windsurf and MCP are black-only marks, so they use the ink token
+// (black in light mode, white in dark), matching how those brands render on dark backgrounds.
+const GEMINI_GRADIENT = "tokup-gemini-gradient";
+const fills: Partial<Record<ToolLogoName, string>> = {
+  "Claude Code": "#D97757",
+  "Gemini CLI": `url(#${GEMINI_GRADIENT})`,
+};
+
 export function ToolLogo({ name, size = 18 }: { name: ToolLogoName; size?: number }) {
   if (name === "Codex CLI") {
-    return <span className="font-mono text-[13px] leading-none font-bold" aria-hidden>&gt;_</span>;
+    return <span className="font-mono text-[13px] leading-none font-bold text-ink" aria-hidden>&gt;_</span>;
   }
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" className="shrink-0" aria-hidden>
+    <svg width={size} height={size} viewBox="0 0 24 24" fill={fills[name] ?? "currentColor"} className="shrink-0 text-ink" aria-hidden>
+      {name === "Gemini CLI" && (
+        <defs>
+          <linearGradient id={GEMINI_GRADIENT} x1="0" y1="24" x2="24" y2="0" gradientUnits="userSpaceOnUse">
+            <stop offset="0" stopColor="#4796E3" />
+            <stop offset="0.55" stopColor="#9168C0" />
+            <stop offset="1" stopColor="#D96570" />
+          </linearGradient>
+        </defs>
+      )}
       <path d={paths[name]} />
     </svg>
   );
