@@ -10,6 +10,12 @@ import { useEffect } from "react";
 // validates them with Supabase and stores the session as cookies.
 export default function ConfirmSignIn() {
   useEffect(() => {
+    // Custom email templates send ?token_hash=… instead; the server route
+    // verifies those, so hand them over unchanged.
+    if (new URLSearchParams(window.location.search).has("token_hash")) {
+      window.location.replace(`/auth/callback${window.location.search}`);
+      return;
+    }
     const hash = new URLSearchParams(window.location.hash.slice(1));
     // Drop the tokens from the address bar and history right away.
     window.history.replaceState(null, "", window.location.pathname);
