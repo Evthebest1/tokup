@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <!-- Tokup mark: the typed `>_` prompt on the ink chip (spec §7). Drawn as
+       shapes, not text, so it renders identically without the mono font. -->
+  <rect width="120" height="120" rx="28" fill="#1c2420"/>
+  <path d="M32 40 L54 60 L32 80" fill="none" stroke="#3ddc84" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="62" y="74" width="28" height="10" rx="3" fill="#3ddc84"/>
+</svg>
