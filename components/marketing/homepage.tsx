@@ -5,8 +5,12 @@ import type { Lang } from "@/lib/i18n/lang";
 import type { SiteCopy } from "@/lib/i18n/site";
 import { cn } from "@/lib/utils";
 import { ContactForm } from "./contact-form";
+import { HeroCard } from "./hero-card";
 import marquee from "./marquee.module.css";
+import motion from "./motion.module.css";
+import { Reveal } from "./reveal";
 import { RoiCalculator } from "./roi-calculator";
+import { SiteHeader } from "./site-header";
 import { btnOutline, btnPrimary, card, h2Lg, h2Md, tag, wrap } from "./ui";
 
 type P = { t: SiteCopy };
@@ -15,6 +19,8 @@ const tagGreen = cn(tag, "bg-surface-300 text-brand-green-strong");
 const navLink = "text-sm font-medium text-ink-muted hover:text-brand-green";
 const band = "w-full border-y border-line bg-surface-200 py-[88px]";
 const lead = "m-0 text-base leading-normal text-ink-muted";
+const hoverLift = "transition-[translate,border-color] duration-200 hover:-translate-y-0.5 hover:border-brand-green motion-reduce:hover:translate-y-0";
+const at = (i: number, d?: string) => ({ "--i": i, "--d": d }) as React.CSSProperties;
 const Prompt = () => <span className="font-mono font-bold text-brand-green">&gt;_</span>;
 
 function Icon({ children, size = 20 }: { children: React.ReactNode; size?: number }) {
@@ -52,7 +58,7 @@ function Bullets({ items }: { items: string[] }) {
 /* ---------------- Header ---------------- */
 function Header({ t, lang }: P & { lang: Lang }) {
   return (
-    <header className="w-full border-b border-line bg-surface-100">
+    <SiteHeader>
       <div className={cn(wrap, "flex h-[72px] flex-nowrap items-center justify-between gap-3 max-sm:px-4 sm:gap-4")}>
         <Link href="/" className="shrink-0" aria-label="Tokup">
           <span className="hidden sm:block"><Logo /></span>
@@ -77,20 +83,14 @@ function Header({ t, lang }: P & { lang: Lang }) {
           </Link>
         </div>
       </div>
-    </header>
+    </SiteHeader>
   );
 }
 
 /* ---------------- Hero ---------------- */
-const heroBars = [
-  { tool: "Claude Code", pct: "72%", color: "bg-brand-green", value: "$2,190" },
-  { tool: "Codex", pct: "44%", color: "bg-brand-yellow", value: "$1,340" },
-  { tool: "Cursor", pct: "26%", color: "bg-brand-orange", value: "$810" },
-];
-
 function Hero({ t }: P) {
   return (
-    <section className="w-full pt-14 pb-[72px] sm:pt-[88px]">
+    <section className="w-full overflow-x-clip pt-14 pb-[72px] sm:pt-[88px]">
       <div className={cn(wrap, "flex flex-wrap items-center gap-14")}>
         <div className="flex min-w-0 flex-[1_1_480px] flex-col gap-6">
           <div className={tagGreen}>
@@ -110,37 +110,7 @@ function Hero({ t }: P) {
         </div>
 
         <div className="min-w-0 flex-[1_1_440px]">
-          <div className={cn(card, "flex flex-col gap-5 p-6")}>
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <div className="mb-1 text-xs font-medium text-ink-faint">{t.savedThisMonth}</div>
-                <div className="font-mono text-2xl font-semibold text-brand-green">$4,280</div>
-              </div>
-              <div className={tagGreen}>
-                <span className="font-mono">↓ 18%</span> {t.vsLastMonth}
-              </div>
-            </div>
-            <div className="h-px bg-line" />
-            <div>
-              <div className="mb-2.5 text-xs font-medium text-ink-faint">{t.spendByTool}</div>
-              <div className="flex flex-col gap-2.5">
-                {heroBars.map((b) => (
-                  <div key={b.tool} className="flex items-center gap-2.5">
-                    <span className="w-[86px] shrink-0 text-[13px] text-ink">{b.tool}</span>
-                    <div className="h-2 flex-1 overflow-hidden rounded-full bg-surface-300">
-                      <div className={cn("h-full", b.color)} style={{ width: b.pct }} />
-                    </div>
-                    <span className="w-[54px] text-right font-mono text-xs text-ink-muted">{b.value}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-            <div className="h-px bg-line" />
-            <div className="flex items-start gap-2.5 rounded-md bg-surface-300 p-3">
-              <span className="shrink-0 font-mono font-bold text-brand-yellow">!</span>
-              <span className="text-[13px] leading-[1.45] text-ink-muted">{t.heroAlert}</span>
-            </div>
-          </div>
+          <HeroCard t={t} />
         </div>
       </div>
     </section>
@@ -212,7 +182,7 @@ function Pillars({ t }: P) {
         {/* Grid, not flex-wrap: four 260px-basis cards overflow the 1104px column and orphan the 4th. */}
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {pillars.map((p) => (
-            <div key={p.title} className={cn(card, "flex min-w-0 flex-col gap-3.5 p-7")}>
+            <div key={p.title} className={cn(card, hoverLift, "flex min-w-0 flex-col gap-3.5 p-7")}>
               <div className="flex size-10 items-center justify-center rounded-md bg-surface-300">
                 <Icon>{p.icon}</Icon>
               </div>
@@ -259,7 +229,7 @@ function Fleet({ t }: P) {
           </div>
           <Bullets items={[t.fleetBullet1, t.fleetBullet2, t.fleetBullet3]} />
         </div>
-        <div className="min-w-0 flex-[1_1_460px]">
+        <Reveal className="min-w-0 flex-[1_1_460px]">
           <div className={cn(card, "overflow-hidden")}>
             <div className="flex gap-2 bg-surface-300 px-5 py-3.5 text-xs font-semibold text-ink-muted">
               <span className="flex-[2]">{t.colTool}</span>
@@ -267,8 +237,8 @@ function Fleet({ t }: P) {
               <span className="flex-1 text-right">{t.colSpend}</span>
               <span className="flex-1 text-right">{t.colTrend}</span>
             </div>
-            {fleetRows.map((r) => (
-              <div key={r.tool} className="flex items-center gap-2 border-t border-line px-5 py-3.5 text-sm text-ink">
+            {fleetRows.map((r, i) => (
+              <div key={r.tool} className={cn("flex items-center gap-2 border-t border-line px-5 py-3.5 text-sm text-ink", motion.slideIn)} style={at(i, "150ms")}>
                 <span className="flex-[2] font-medium">{r.tool}</span>
                 <span className="flex-1 text-right font-mono text-ink-muted">{r.adoption}</span>
                 <span className="flex-1 text-right font-mono">{r.spend}</span>
@@ -276,7 +246,7 @@ function Fleet({ t }: P) {
               </div>
             ))}
           </div>
-        </div>
+        </Reveal>
       </div>
     </section>
   );
@@ -316,7 +286,7 @@ function Budgets({ t }: P) {
   return (
     <section className="w-full py-[88px]">
       <div className={cn(wrap, "flex flex-wrap items-center gap-14")}>
-        <div className="min-w-0 flex-[1_1_460px]">
+        <Reveal className="min-w-0 flex-[1_1_460px]">
           <div className={cn(card, "p-6")}>
             <div className="mb-[18px] flex flex-wrap items-baseline justify-between gap-3">
               <div>
@@ -328,7 +298,7 @@ function Budgets({ t }: P) {
               <div className={cn(tag, "bg-surface-300 text-brand-yellow")}>{t.onTrack}</div>
             </div>
             <div className="mb-2 h-2.5 overflow-hidden rounded-full bg-surface-300">
-              <div className="h-full w-[68%] bg-brand-yellow" />
+              <div className={cn("h-full w-[68%] bg-brand-yellow", motion.growX)} />
             </div>
             <div className="mb-6 flex justify-between text-xs text-ink-faint">
               <span>{t.spentSoFar}</span>
@@ -337,14 +307,14 @@ function Budgets({ t }: P) {
             <div className="mb-2.5 text-xs font-medium text-ink-faint">{t.forecastLabel}</div>
             <div className="flex h-[90px] items-end gap-2">
               {forecastBars.map((b, i) => (
-                <div key={i} className={cn("flex-1 rounded-t-[4px]", b.c)} style={{ height: b.h }} />
+                <div key={i} className={cn("flex-1 rounded-t-[4px]", motion.growY, b.c)} style={{ height: b.h, ...at(i, "700ms") }} />
               ))}
             </div>
-            <div className="mt-2 text-xs text-ink-faint">
+            <div className={cn("mt-2 text-xs text-ink-faint", motion.slideIn)} style={at(0, "1300ms")}>
               {t.projectedLabel} <span className="font-mono font-semibold text-brand-orange">$3,320</span> {t.overCap}
             </div>
           </div>
-        </div>
+        </Reveal>
         <div className="flex min-w-0 flex-[1_1_420px] flex-col gap-5">
           <div className={tagGreen}>{t.budgetsTag}</div>
           <h2 className={h2Md}>{t.budgetsHeadline}</h2>
@@ -358,9 +328,10 @@ function Budgets({ t }: P) {
 
 /* ---------------- Ask Tokup ---------------- */
 function Chat({ t }: P) {
+  // `at` = when each bubble appears; answers show typing dots for ~0.9s first (motion.module.css).
   const msgs = [
-    { q: true, text: t.chatQ1 }, { q: false, text: t.chatA1 },
-    { q: true, text: t.chatQ2 }, { q: false, text: t.chatA2 },
+    { q: true, text: t.chatQ1, at: "0ms" }, { q: false, text: t.chatA1, at: "500ms" },
+    { q: true, text: t.chatQ2, at: "2100ms" }, { q: false, text: t.chatA2, at: "2600ms" },
   ];
   return (
     <section className={band}>
@@ -370,24 +341,30 @@ function Chat({ t }: P) {
           <h2 className={h2Md}>{t.chatHeadline}</h2>
           <p className={lead}>{t.chatSub}</p>
         </div>
-        <div className="min-w-0 flex-[1_1_460px]">
+        <Reveal className="min-w-0 flex-[1_1_460px]">
           <div className={cn(card, "flex flex-col gap-3.5 p-5")}>
             {msgs.map((m) => (
-              <div key={m.text} className={cn("flex", m.q ? "justify-end" : "justify-start")}>
+              <div key={m.text} className={cn("flex", motion.msg, m.q ? "justify-end" : "justify-start")}
+                style={{ "--d": m.at } as React.CSSProperties}>
                 <div
                   className={cn(
-                    "px-4 py-3 text-sm",
+                    "grid px-4 py-3 text-sm",
                     m.q
                       ? "max-w-[320px] rounded-[12px_12px_2px_12px] bg-[#1c2420] text-white"
                       : "max-w-[360px] rounded-[12px_12px_12px_2px] bg-surface-300 leading-normal text-ink",
                   )}
                 >
-                  {m.text}
+                  {!m.q && (
+                    <span className={cn(motion.typing, "items-center gap-1 [grid-area:1/1]")} aria-hidden>
+                      {[0, 1, 2].map((d) => <span key={d} className={cn(motion.dot, "size-1.5 rounded-full bg-ink-faint")} />)}
+                    </span>
+                  )}
+                  <span className={cn("[grid-area:1/1]", !m.q && motion.msgText)}>{m.text}</span>
                 </div>
               </div>
             ))}
           </div>
-        </div>
+        </Reveal>
       </div>
     </section>
   );
@@ -423,7 +400,7 @@ function Pricing({ t }: P) {
         <div className="flex flex-wrap items-stretch gap-6">
           {tiers.map((tier) => (
             <div key={tier.name}
-              className={cn(card, "relative flex min-w-0 flex-[1_1_300px] flex-col gap-5 p-8 sm:min-w-[260px]", tier.primary && "border-2 border-brand-green")}>
+              className={cn(card, hoverLift, "relative flex min-w-0 flex-[1_1_300px] flex-col gap-5 p-8 sm:min-w-[260px]", tier.primary && "border-2 border-brand-green")}>
               {tier.primary && (
                 <div className={cn(tag, "absolute -top-3.5 left-7 bg-brand-green text-on-green")}>{t.mostTeams}</div>
               )}
@@ -479,7 +456,7 @@ function FinalCta({ t }: P) {
 /* ---------------- Contact ---------------- */
 function Contact({ t }: P) {
   return (
-    <section id="contact" className="w-full scroll-mt-4 pb-16">
+    <section id="contact" className="w-full scroll-mt-24 pb-16">
       <div className={wrap}>
         <div className={cn(card, "flex flex-wrap gap-10 p-6 sm:p-10")}>
           <div className="flex min-w-0 flex-[1_1_280px] flex-col gap-2.5 sm:min-w-[240px]">
