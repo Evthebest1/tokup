@@ -28,8 +28,8 @@ export async function middleware(req: NextRequest) {
     return NextResponse.redirect(url);
   };
   if (!user && path.startsWith("/app")) return goTo("/sign-in");
-  if (user && path === "/sign-in") return goTo("/app");
+  if (user && (path === "/sign-in" || path === "/sign-up")) return goTo("/app");
   return res;
 }
 
-export const config = { matcher: ["/app/:path*", "/sign-in"] };
+export const config = { matcher: ["/app/:path*", "/sign-in", "/sign-up"] };

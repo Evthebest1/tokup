@@ -3,9 +3,9 @@
 import { useActionState, useState } from "react";
 import type { AppCopy } from "@/lib/i18n/app";
 import { btnPrimary, field } from "@/components/marketing/ui";
-import { sendMagicLink, type SignInState } from "./actions";
+import { sendMagicLink, type AuthMode, type SignInState } from "./actions";
 
-export function SignInForm({ t, linkError }: { t: AppCopy; linkError: boolean }) {
+export function SignInForm({ t, mode, linkError }: { t: AppCopy; mode: AuthMode; linkError: "link" | "oauth" | null }) {
   const [state, action, pending] = useActionState<SignInState, FormData>(sendMagicLink, { status: "idle" });
   const [retrying, setRetrying] = useState(false);
 
@@ -25,13 +25,14 @@ export function SignInForm({ t, linkError }: { t: AppCopy; linkError: boolean })
 
   const error =
     state.status === "error"
-      ? { invalid: t.errInvalidEmail, rate: t.errRateLimited, generic: t.errGeneric }[state.error]
+      ? { invalid: t.errInvalidEmail, rate: t.errRateLimited, generic: t.errGeneric, no_account: t.errNoAccount }[state.error]
       : linkError && !retrying
-        ? t.errLinkExpired
+        ? linkError === "oauth" ? t.errOAuth : t.errLinkExpired
         : null;
 
   return (
     <form action={(fd) => { setRetrying(false); action(fd); }} className="flex flex-col gap-3" noValidate>
+      <input type="hidden" name="mode" value={mode} />
       <label htmlFor="email" className="text-[13px] font-semibold text-ink">{t.emailLabel}</label>
       <input
         id="email"
@@ -50,7 +51,7 @@ export function SignInForm({ t, linkError }: { t: AppCopy; linkError: boolean })
         <p id="signin-error" role="alert" className="m-0 text-[13px] text-signal-red">{error}</p>
       )}
       <button type="submit" disabled={pending} className={`${btnPrimary} mt-1 w-full`}>
-        {pending ? t.sending : t.sendLink}
+        {pending ? t.sending : mode === "signup" ? t.signUpCta : t.sendLink}
       </button>
     </form>
   );

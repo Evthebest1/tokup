@@ -71,7 +71,7 @@ function Header({ t, lang }: P & { lang: Lang }) {
           <Link href="/sign-in" className="hidden px-1.5 py-2.5 text-sm font-semibold text-ink hover:text-brand-green sm:inline">
             {t.signIn}
           </Link>
-          <Link href="/sign-in"
+          <Link href="/sign-up"
             className="rounded-[8px] bg-[#1c2420] px-3 py-2.5 text-[13px] font-semibold whitespace-nowrap text-white hover:bg-[#29251c] sm:px-[18px] sm:text-sm">
             {t.startFree}
           </Link>
@@ -99,7 +99,7 @@ function Hero({ t }: P) {
           <h1 className="m-0 text-[40px] leading-[1.05] font-bold tracking-[-0.5px] text-ink sm:text-[56px]">{t.heroHeadline}</h1>
           <p className="m-0 max-w-[480px] text-base leading-normal text-ink-muted">{t.heroSub}</p>
           <div className="mt-2 flex flex-wrap gap-3">
-            <Link href="/sign-in" className={btnPrimary}>{t.startFree}</Link>
+            <Link href="/sign-up" className={btnPrimary}>{t.startFree}</Link>
             <a href="#fleet" className={btnOutline}>{t.heroCta2}</a>
           </div>
           <div className="mt-3 flex flex-wrap gap-6 text-[13px] text-ink-faint">
@@ -408,11 +408,11 @@ function Roi({ t }: P) {
 /* ---------------- Pricing ---------------- */
 function Pricing({ t }: P) {
   const tiers = [
-    { name: t.tierIndiv, price: <>$0</>, note: t.tierIndivNote, features: [t.indivF1, t.indivF2, t.indivF3], cta: t.startFree, href: "/sign-in", primary: false },
+    { name: t.tierIndiv, price: <>$0</>, note: t.tierIndivNote, features: [t.indivF1, t.indivF2, t.indivF3], cta: t.startFree, href: "/sign-up", primary: false },
     {
       name: t.tierTeam,
       price: <>{t.tierTeamPrice}<span className="text-base font-medium text-ink-faint">/{t.perSeatMo}</span></>,
-      note: t.tierTeamNote, features: [t.teamF1, t.teamF2, t.teamF3, t.teamF4], cta: t.startTrial, href: "/sign-in", primary: true,
+      note: t.tierTeamNote, features: [t.teamF1, t.teamF2, t.teamF3, t.teamF4], cta: t.startTrial, href: "/sign-up", primary: true,
     },
     { name: t.tierEnt, price: <>{t.talkToUs}</>, note: t.tierEntNote, features: [t.entF1, t.entF2, t.entF3, t.entF4], cta: t.talkToSales, href: "#contact", primary: false },
   ];
@@ -464,7 +464,7 @@ function FinalCta({ t }: P) {
             <p className="m-0 text-[15px] text-[#b7ae9c]">{t.finalSub}</p>
           </div>
           <div className="flex flex-wrap gap-3">
-            <Link href="/sign-in" className={btnPrimary}>{t.startFree}</Link>
+            <Link href="/sign-up" className={btnPrimary}>{t.startFree}</Link>
             <a href="#contact"
               className="inline-flex items-center justify-center rounded-md border border-[#3a3326] px-6 py-3.5 text-[15px] font-semibold whitespace-nowrap text-[#f3efe6] hover:border-[#f3efe6]">
               {t.talkToSales}
