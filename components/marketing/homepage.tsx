@@ -27,10 +27,10 @@ const hl = (text: string) =>
   text.split("*").map((part, i) => (i % 2 ? <Reveal key={i} as="span" className={motion.hl}>{part}</Reveal> : part));
 const Prompt = () => <span className="font-mono font-bold text-brand-green">&gt;_</span>;
 
-function Icon({ children, size = 20 }: { children: React.ReactNode; size?: number }) {
+function Icon({ children, size = 20, className = "text-brand-green" }: { children: React.ReactNode; size?: number; className?: string }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}
-      className="shrink-0 text-brand-green" aria-hidden>
+      className={cn("shrink-0", className)} aria-hidden>
       {children}
     </svg>
   );
@@ -187,11 +187,12 @@ function LogoStrip({ t }: P) {
 
 /* ---------------- Pillars ---------------- */
 function Pillars({ t }: P) {
+  // Each pillar gets its own brand accent; Intervene is filled solid because it's the one that acts.
   const pillars = [
-    { title: t.observeTitle, body: t.observeBody, icon: <><circle cx="12" cy="12" r="3" /><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" /></> },
-    { title: t.diagnoseTitle, body: t.diagnoseBody, icon: <><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8" /><circle cx="12" cy="12" r="4" /></> },
-    { title: t.aggregateTitle, body: t.aggregateBody, icon: <><rect x="3" y="11" width="4" height="10" /><rect x="10" y="6" width="4" height="15" /><rect x="17" y="3" width="4" height="18" /></> },
-    { title: t.intervTitle, body: t.intervBody, icon: <path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z" /> },
+    { tone: "bg-brand-green/12 text-brand-green", title: t.observeTitle, body: t.observeBody, icon: <><circle cx="12" cy="12" r="3" /><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" /></> },
+    { tone: "bg-brand-yellow/18 text-brand-yellow", title: t.diagnoseTitle, body: t.diagnoseBody, icon: <><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8" /><circle cx="12" cy="12" r="4" /></> },
+    { tone: "bg-brand-orange/14 text-brand-orange", title: t.aggregateTitle, body: t.aggregateBody, icon: <><rect x="3" y="11" width="4" height="10" /><rect x="10" y="6" width="4" height="15" /><rect x="17" y="3" width="4" height="18" /></> },
+    { tone: "bg-brand-green text-on-green", title: t.intervTitle, body: t.intervBody, icon: <path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z" /> },
   ];
   return (
     <section id="pillars" className="w-full scroll-mt-4 py-[88px]">
@@ -201,8 +202,8 @@ function Pillars({ t }: P) {
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {pillars.map((p) => (
             <div key={p.title} className={cn(card, hoverLift, "flex min-w-0 flex-col gap-3.5 p-7")}>
-              <div className="flex size-10 items-center justify-center rounded-md bg-surface-300">
-                <Icon>{p.icon}</Icon>
+              <div className={cn("flex size-10 items-center justify-center rounded-md", p.tone)}>
+                <Icon className="">{p.icon}</Icon>
               </div>
               <h3 className="m-0 text-lg font-semibold text-ink">{p.title}</h3>
               <p className="m-0 text-sm leading-normal text-ink-muted">{p.body}</p>
@@ -462,7 +463,9 @@ function FinalCta({ t }: P) {
   return (
     <section className="w-full py-16">
       <div className={wrap}>
-        <div className="flex flex-wrap items-center justify-between gap-6 rounded-lg bg-[#1c2420] p-8 sm:p-14">
+        {/* Warm brand glow from the top-right corner; the card is dark in both themes, so fixed alphas work. */}
+        <div className="flex flex-wrap items-center justify-between gap-6 rounded-lg p-8 sm:p-14
+          bg-[#1c2420] bg-[image:radial-gradient(ellipse_55%_140%_at_100%_0%,rgb(240_138_60/0.40),rgb(232_172_18/0.14)_45%,transparent_75%)]">
           <div className="min-w-0 flex-[1_1_320px]">
             <h2 className="m-0 mb-2 text-[28px] font-bold text-[#f3efe6]">{t.finalHeadline}</h2>
             <p className="m-0 text-[15px] text-[#b7ae9c]">{t.finalSub}</p>
@@ -470,7 +473,7 @@ function FinalCta({ t }: P) {
           <div className="flex flex-wrap gap-3">
             <Link href="/sign-up" className={btnPrimary}>{t.startFree}</Link>
             <a href="#contact"
-              className="inline-flex items-center justify-center rounded-md border border-[#3a3326] px-6 py-3.5 text-[15px] font-semibold whitespace-nowrap text-[#f3efe6] hover:border-[#f3efe6]">
+              className="inline-flex items-center justify-center rounded-md border border-[#5a5040] px-6 py-3.5 text-[15px] font-semibold whitespace-nowrap text-[#f3efe6] hover:border-[#f3efe6]">
               {t.talkToSales}
             </a>
           </div>
