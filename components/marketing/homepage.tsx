@@ -501,7 +501,7 @@ function Footer({ t }: P) {
   const cols = [
     { head: t.colProduct, links: [[t.linkHowItWorks, "#pillars"], [t.navFleet, "#fleet"], [t.navPricing, "#pricing"]] },
     { head: t.colCompany, links: [[t.linkAbout, "#"], ["@evan.log", "#"], [t.linkContact, "#contact"]] },
-    { head: t.colLegal, links: [[t.linkPrivacy, "#"], [t.linkTerms, "#"], [t.linkCookies, "#"], [t.linkDpa, "#"]] },
+    { head: t.colLegal, links: [[t.linkPrivacy, "/privacy"], [t.linkTerms, "#"], [t.linkCookies, "#"], [t.linkDpa, "#"]] },
   ];
   return (
     <footer className="w-full border-t border-line pt-14 pb-8">
