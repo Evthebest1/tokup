@@ -259,14 +259,17 @@ function WhyNot({ t }: P) {
     <section className={band}>
       <div className={wrap}>
         <SectionIntro centered tagText={t.whyNotTag} title={t.whyNotHeadline} sub={t.whyNotSub} />
-        <div className="flex flex-wrap items-stretch gap-6">
-          {items.map(([q, a]) => (
-            <div key={q} className={cn(card, "flex min-w-0 flex-[1_1_300px] flex-col gap-3 p-7 sm:min-w-[260px]")}>
+        <Reveal className="flex flex-wrap items-stretch gap-6">
+          {items.map(([q, a], i) => (
+            <div key={q} style={at(i)}
+              className={cn(card, hoverLift, motion.dealIn, "relative flex min-w-0 flex-[1_1_300px] flex-col gap-3 overflow-hidden p-7 sm:min-w-[260px]")}>
+              {/* Accent sweeps across once the card has landed. */}
+              <span className={cn("absolute inset-x-0 top-0 h-[3px] bg-brand-green", motion.growX)} style={at(0, `${600 + i * 150}ms`)} aria-hidden />
               <h3 className="m-0 text-base font-semibold text-ink">{q}</h3>
               <p className="m-0 grow text-sm leading-[1.55] text-ink-muted">{a}</p>
             </div>
           ))}
-        </div>
+        </Reveal>
       </div>
     </section>
   );

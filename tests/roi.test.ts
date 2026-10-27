@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { computeRoi } from "@/lib/roi";
+import { computeRoi, niceCeil } from "@/lib/roi";
 
 describe("computeRoi", () => {
   it("estimates from team size 20", () => {
@@ -28,7 +28,17 @@ describe("computeRoi", () => {
     const r = computeRoi({ mode: "estimate", teamSize: 20, customSpend: "", timeframe: "month" });
     expect(r.asisPath.split(" L ")).toHaveLength(12);
     expect(r.asisPath.startsWith("M 6.0,")).toBe(true);
-    expect(r.asisPath.endsWith("274.0,8.0")).toBe(true);
     expect(r.areaPath.endsWith(" Z")).toBe(true);
+  });
+
+  it("rounds the axis up to 1-2-5 steps", () => {
+    expect([1, 7, 10, 11, 2500, 8580].map(niceCeil)).toEqual([1, 10, 10, 20, 5000, 10000]);
+  });
+
+  it("chart responds to the inputs", () => {
+    const at = (teamSize: number) => computeRoi({ mode: "estimate", teamSize, customSpend: "", timeframe: "month" });
+    expect(at(20).asisPath).not.toBe(at(25).asisPath);
+    expect(at(20).gridlines[0].label).toBe("$10K");
+    expect(at(200).gridlines[0].label).toBe("$100K");
   });
 });

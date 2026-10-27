@@ -11,7 +11,8 @@ const seg = (active: boolean) =>
     "rounded-full px-2.5 py-[5px] text-xs font-bold transition-colors",
     active ? "bg-brand-green text-on-green" : "text-ink-muted hover:text-ink",
   );
-const fieldLabel = "mb-1.5 block text-[13px] font-semibold text-ink";
+const morph = "transition-[d] duration-300 ease-out motion-reduce:transition-none";
+const fieldLabel ="mb-1.5 block text-[13px] font-semibold text-ink";
 
 export function RoiCalculator({ t }: { t: SiteCopy }) {
   const [mode, setMode] = useState<RoiInput["mode"]>("estimate");
@@ -93,9 +94,16 @@ export function RoiCalculator({ t }: { t: SiteCopy }) {
         <div className="flex min-w-0 flex-[1_1_340px] flex-col gap-2.5 rounded-[12px] bg-surface-300 p-[18px]">
           <div className={statLabel}>{t.roiChartLabel}</div>
           <svg viewBox="0 0 280 170" className="h-auto w-full" role="img" aria-label={t.roiChartLabel}>
-            <path d={r.areaPath} fill="var(--brand-green)" opacity={0.18} />
-            <path d={r.asisPath} fill="none" stroke="var(--ink-faint)" strokeWidth={2} strokeDasharray="4 3" />
-            <path d={r.tokupPath} fill="none" stroke="var(--brand-green-strong)" strokeWidth={2.5} />
+            {r.gridlines.map((g) => (
+              <g key={g.label}>
+                <line x1={6} x2={274} y1={g.y} y2={g.y} stroke="var(--line)" strokeWidth={1} />
+                <text x={6} y={g.y - 3} fontSize={8} fill="var(--ink-faint)" className="font-mono">{g.label}</text>
+              </g>
+            ))}
+            {/* `d` transitions where supported (Chromium, Firefox); elsewhere the lines just jump. */}
+            <path d={r.areaPath} fill="var(--brand-green)" opacity={0.18} className={morph} />
+            <path d={r.asisPath} fill="none" stroke="var(--ink-faint)" strokeWidth={2} strokeDasharray="4 3" className={morph} />
+            <path d={r.tokupPath} fill="none" stroke="var(--brand-green-strong)" strokeWidth={2.5} className={morph} />
           </svg>
           <div className="flex flex-wrap gap-4">
             <div className="flex items-center gap-1.5 text-xs text-ink-muted">

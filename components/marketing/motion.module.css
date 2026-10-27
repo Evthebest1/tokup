@@ -1,31 +1,42 @@
 /* Homepage motion. Two triggers:
    .load   — animates on first paint (hero).
    .reveal — armed by <Reveal> on mount, animates once [data-in] is set on scroll.
-   Per-item timing: --d (base delay) + --i (stagger index). */
+   Per-item timing: --d (base delay) + --i (stagger index), all scaled by --s.
+   Scroll reveals run at 1.5x the hero's pace so there's time to watch them. */
+
+.reveal {
+  --s: 1.5;
+}
 
 .load .growX,
 .reveal[data-in] .growX {
   transform-origin: left;
-  animation: growX 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-  animation-delay: calc(var(--d, 0ms) + var(--i, 0) * 90ms);
+  animation: growX calc(0.9s * var(--s, 1)) cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: calc((var(--d, 0ms) + var(--i, 0) * 90ms) * var(--s, 1));
 }
 
 .load .growY,
 .reveal[data-in] .growY {
   transform-origin: bottom;
-  animation: growY 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-  animation-delay: calc(var(--d, 0ms) + var(--i, 0) * 90ms);
+  animation: growY calc(0.6s * var(--s, 1)) cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: calc((var(--d, 0ms) + var(--i, 0) * 90ms) * var(--s, 1));
 }
 
 .load .slideIn,
 .reveal[data-in] .slideIn,
 .reveal[data-in] .msg {
-  animation: slideIn 0.45s ease-out both;
-  animation-delay: calc(var(--d, 0ms) + var(--i, 0) * 90ms);
+  animation: slideIn calc(0.45s * var(--s, 1)) ease-out both;
+  animation-delay: calc((var(--d, 0ms) + var(--i, 0) * 90ms) * var(--s, 1));
+}
+
+/* Why-not cards: dealt in with a slight tilt that straightens. */
+.reveal[data-in] .dealIn {
+  animation: dealIn calc(0.6s * var(--s, 1)) cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc((var(--d, 0ms) + var(--i, 0) * 150ms) * var(--s, 1));
 }
 
 /* Before the element scrolls into view, hold everything at its start frame. */
-.reveal[data-armed]:not([data-in]) :is(.slideIn, .msg, .msgText) {
+.reveal[data-armed]:not([data-in]) :is(.slideIn, .dealIn, .msg, .msgText) {
   opacity: 0;
 }
 .reveal[data-armed]:not([data-in]) .growX {
@@ -44,11 +55,11 @@
 }
 .reveal[data-in] .typing {
   animation: fadeOut 0.15s ease-out both;
-  animation-delay: calc(var(--d) + 800ms);
+  animation-delay: calc((var(--d) + 800ms) * var(--s, 1));
 }
 .reveal[data-in] .msgText {
   animation: fadeIn 0.3s ease-out both;
-  animation-delay: calc(var(--d) + 900ms);
+  animation-delay: calc((var(--d) + 900ms) * var(--s, 1));
 }
 .dot {
   animation: blink 1s ease-in-out infinite;
@@ -96,6 +107,9 @@
 }
 @keyframes slideIn {
   from { opacity: 0; transform: translateY(8px); }
+}
+@keyframes dealIn {
+  from { opacity: 0; transform: translateY(28px) rotate(-2deg); }
 }
 @keyframes fadeIn {
   from { opacity: 0; }

@@ -11,6 +11,13 @@ export type RoiInput = {
 };
 
 export const fmtUsd = (n: number) => "$" + Math.round(n).toLocaleString("en-US");
+const fmtCompact = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", notation: "compact", maximumFractionDigits: 1 });
+
+/** Smallest 1, 2 or 5 × 10^n that is >= v (v > 0). */
+export function niceCeil(v: number) {
+  const p = 10 ** Math.floor(Math.log10(v));
+  return [1, 2, 5, 10].map((m) => m * p).find((n) => n >= v * (1 - 1e-9))!;
+}
 
 export function computeRoi({ mode, teamSize, customSpend, timeframe }: RoiInput) {
   const estimate = teamSize * ADOPTION * PRICE_PER_SEAT;
@@ -23,10 +30,11 @@ export function computeRoi({ mode, teamSize, customSpend, timeframe }: RoiInput)
   const annualSavings = monthlySavings * 12;
 
   // 12-month cumulative chart in a 280x170 viewBox.
-  const w = 280, h = 170, padL = 6, padR = 6, padT = 8, padB = 8;
+  const w = 280, h = 170, padL = 6, padR = 6, padT = 16, padB = 8;
   const plotW = w - padL - padR, plotH = h - padT - padB;
   const months = 12;
-  const maxVal = Math.max(monthlySpend * months, 1);
+  // Fixed 1-2-5 steps rather than fitting the data exactly, so the lines visibly move as inputs change.
+  const maxVal = niceCeil(Math.max(monthlySpend * months, 1));
   const xAt = (i: number) => padL + (plotW * i) / (months - 1);
   const yAt = (v: number) => padT + plotH - (plotH * v) / maxVal;
   const asisPts: [number, number][] = [];
@@ -51,5 +59,7 @@ export function computeRoi({ mode, teamSize, customSpend, timeframe }: RoiInput)
     asisPath,
     tokupPath,
     areaPath,
+    // Gridlines at 100% and 50% of the axis, in viewBox coordinates.
+    gridlines: [maxVal, maxVal / 2].map((v) => ({ y: yAt(v), label: fmtCompact.format(v) })),
   };
 }
