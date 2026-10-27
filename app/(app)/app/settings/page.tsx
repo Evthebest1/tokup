@@ -8,6 +8,7 @@ import { getLang } from "@/lib/i18n/lang";
 import { serviceClient } from "@/lib/supabase/service";
 import { currentWorkspace } from "@/lib/workspace";
 import { ConnectClaudeCode } from "./connect-claude-code";
+import { DeleteAccount } from "./delete-account";
 import { WorkspaceForm } from "./workspace-form";
 
 export default async function Settings() {
@@ -68,6 +69,13 @@ export default async function Settings() {
             {t.profileEmail} <span className="text-ink">{user.email}</span>
           </p>
         </section>
+
+        {user.email && (
+          <section className={`${card} border-signal-red/40 p-6`}>
+            <h2 className="m-0 mb-1 text-[15px] font-semibold text-ink">{t.deleteSectionTitle}</h2>
+            <DeleteAccount t={t} email={user.email} />
+          </section>
+        )}
       </main>
     </>
   );

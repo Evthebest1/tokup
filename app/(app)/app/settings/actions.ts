@@ -1,6 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { deleteAccount as deleteUserAndData } from "@/lib/account";
 import { hashToken, newIngestToken } from "@/lib/ingest/store";
 import { serviceClient } from "@/lib/supabase/service";
 import { currentWorkspace } from "@/lib/workspace";
@@ -42,4 +44,14 @@ export async function updateWorkspace(form: FormData): Promise<{ ok: boolean }> 
   if (error) return { ok: false };
   revalidatePath("/app", "layout");
   return { ok: true };
+}
+
+// The typed email is re-checked here, not just in the dialog.
+export async function deleteAccount(form: FormData): Promise<{ error: "mismatch" | "failed" }> {
+  const { supabase, user } = await currentWorkspace();
+  const typed = String(form.get("confirm") ?? "").trim().toLowerCase();
+  if (!user.email || typed !== user.email.toLowerCase()) return { error: "mismatch" };
+  if (!(await deleteUserAndData(serviceClient(), user.id))) return { error: "failed" };
+  await supabase.auth.signOut({ scope: "local" }); // clears the now-orphaned session cookies
+  redirect("/");
 }

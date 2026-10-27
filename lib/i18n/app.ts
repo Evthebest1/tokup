@@ -156,6 +156,21 @@ const en = {
   profileEmail: "Signed in as",
   save: "Save", saved: "Saved",
   errSave: "Couldn't save. Try again.",
+  deleteSectionTitle: "Delete account",
+  deleteSub: "Permanently delete your account, your workspace and all of its data.",
+  deleteButton: "Delete account…",
+  deleteTitle: "Delete your account?",
+  deleteWarn: "This permanently deletes:",
+  deleteItem1: "Your account and sign-in",
+  deleteItem2: "Your workspace and its settings",
+  deleteItem3: "All usage data, diagnostics, budgets and applied fixes",
+  deleteItem4: "Your ingestion token: Claude Code will stop sending usage to Tokup",
+  deleteIrreversible: "This can't be undone. Your data can't be recovered.",
+  deleteConfirmLabel: "To confirm, type your email:",
+  deleteForever: "Delete my account",
+  deleting: "Deleting…",
+  deleteMismatch: "That email doesn't match your account.",
+  deleteFailed: "Couldn't delete your account. Try again or email hello@tokup.dev.",
 };
 
 const fr: typeof en = {
@@ -307,6 +322,21 @@ const fr: typeof en = {
   profileEmail: "Connecté en tant que",
   save: "Enregistrer", saved: "Enregistré",
   errSave: "Impossible d'enregistrer. Réessayez.",
+  deleteSectionTitle: "Supprimer le compte",
+  deleteSub: "Supprimez définitivement votre compte, votre espace de travail et toutes ses données.",
+  deleteButton: "Supprimer le compte…",
+  deleteTitle: "Supprimer votre compte ?",
+  deleteWarn: "Ceci supprime définitivement :",
+  deleteItem1: "Votre compte et votre connexion",
+  deleteItem2: "Votre espace de travail et ses paramètres",
+  deleteItem3: "Toutes les données d'usage, diagnostics, budgets et correctifs appliqués",
+  deleteItem4: "Votre jeton d'ingestion : Claude Code n'enverra plus d'usage à Tokup",
+  deleteIrreversible: "Cette action est irréversible. Vos données ne pourront pas être récupérées.",
+  deleteConfirmLabel: "Pour confirmer, saisissez votre e-mail :",
+  deleteForever: "Supprimer mon compte",
+  deleting: "Suppression…",
+  deleteMismatch: "Cet e-mail ne correspond pas à votre compte.",
+  deleteFailed: "Impossible de supprimer votre compte. Réessayez ou écrivez à hello@tokup.dev.",
 };
 
 export const app = { en, fr };

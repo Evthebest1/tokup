@@ -5,7 +5,7 @@ import { wrap } from "@/components/marketing/ui";
 
 export const metadata: Metadata = { title: "Privacy Policy — Tokup" };
 
-const UPDATED = "27 October 2026";
+const UPDATED = "27 October 2026"; // bump on every content change
 const CONTACT = "hello@tokup.dev";
 
 const h2 = "mt-10 mb-3 text-xl font-semibold text-ink";
@@ -88,9 +88,10 @@ export default function PrivacyPage() {
 
       <h2 className={h2}>7. Retention</h2>
       <p className={p}>
-        We keep account and telemetry data for as long as your account exists. When you ask us to delete your account,
-        we delete your workspace and its data within 30 days. Contact-form messages are kept only as long as needed to
-        handle your request.
+        We keep account and telemetry data for as long as your account exists. You can delete your account at any time
+        from Settings in the app: this immediately and permanently deletes your account, your workspace and all of its
+        data. If you prefer, email us and we will do it within 30 days. Contact-form messages are kept only as long as
+        needed to handle your request.
       </p>
 
       <h2 className={h2}>8. Your rights</h2>
