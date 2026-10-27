@@ -29,7 +29,7 @@ export default function PrivacyPage() {
       <h2 className={h2}>1. Data we collect</h2>
       <ul className={ul}>
         <li><strong>Account data:</strong> your email address (we use passwordless sign-in links, so we store no password), or, if you sign in with Google, the email address, name and profile picture Google shares with us.</li>
-        <li><strong>Usage telemetry you send us:</strong> when you connect Claude Code via OpenTelemetry, we receive metadata about each request: developer email, session ID, project name, terminal type, model, token counts, cost, duration, and tool names with success/failure. <strong>We do not receive or store your prompts, code, or model responses.</strong></li>
+        <li><strong>Usage telemetry you send us:</strong> when you connect Claude Code via OpenTelemetry, we store metadata about each request: the developer&apos;s email address (or an anonymous user ID if no email is sent), session ID, project name, terminal type, model, token counts, cost, duration, and tool names with success/failure. <strong>We do not store prompts, code, file contents or model responses.</strong> If your Claude Code configuration sends any other fields, we discard them on receipt.</li>
         <li><strong>Contact form:</strong> your name, email address and message.</li>
         <li><strong>Technical data:</strong> server logs (IP address, browser user agent, timestamps) kept by our hosting provider for security and debugging.</li>
       </ul>
@@ -42,8 +42,20 @@ export default function PrivacyPage() {
         <li>To keep the service secure and working (legitimate interest).</li>
       </ul>
       <p className={p}>We do not sell your data, use it for advertising, or use it to train AI models.</p>
+      <p className={p}>
+        An email address is required to create an account; without it we cannot provide the service. We do not make
+        decisions about you based solely on automated processing.
+      </p>
 
-      <h2 className={h2}>3. Google user data</h2>
+      <h2 className={h2}>3. Team telemetry</h2>
+      <p className={p}>
+        When a workspace admin connects their team&apos;s Claude Code usage, the organisation that admin represents is
+        the controller of its developers&apos; telemetry, and Tokup processes it on that organisation&apos;s behalf and
+        only on its instructions. Developers whose usage is tracked should contact their organisation first to exercise
+        their rights; we will help the organisation respond.
+      </p>
+
+      <h2 className={h2}>4. Google user data</h2>
       <p className={p}>
         If you choose &quot;Continue with Google&quot;, we request only your basic profile (email, name, profile picture) to
         create and identify your account. We do not access any other Google data. Our use of information received from
@@ -55,7 +67,7 @@ export default function PrivacyPage() {
         service providers listed below, solely to operate Tokup.
       </p>
 
-      <h2 className={h2}>4. Service providers</h2>
+      <h2 className={h2}>5. Service providers</h2>
       <ul className={ul}>
         <li><strong>Supabase</strong>: database and authentication, hosted in Paris, France (EU).</li>
         <li><strong>Vercel</strong>: website hosting; functions run in Paris, France.</li>
@@ -68,36 +80,36 @@ export default function PrivacyPage() {
         Contractual Clauses or an adequacy decision.
       </p>
 
-      <h2 className={h2}>5. Cookies</h2>
+      <h2 className={h2}>6. Cookies</h2>
       <p className={p}>
         We use only strictly necessary storage: a session cookie to keep you signed in, a cookie for your language, and
         your browser&apos;s local storage for your light/dark theme. No advertising or third-party tracking cookies.
       </p>
 
-      <h2 className={h2}>6. Retention</h2>
+      <h2 className={h2}>7. Retention</h2>
       <p className={p}>
         We keep account and telemetry data for as long as your account exists. When you ask us to delete your account,
         we delete your workspace and its data within 30 days. Contact-form messages are kept only as long as needed to
         handle your request.
       </p>
 
-      <h2 className={h2}>7. Your rights</h2>
+      <h2 className={h2}>8. Your rights</h2>
       <p className={p}>
         Under the GDPR you can access, correct, delete or export your data, and object to or restrict its processing.
         Email <a className="text-brand-green" href={`mailto:${CONTACT}`}>{CONTACT}</a> and we will respond within one
         month. You can also lodge a complaint with the CNIL (cnil.fr).
       </p>
 
-      <h2 className={h2}>8. Security</h2>
+      <h2 className={h2}>9. Security</h2>
       <p className={p}>
         Data is encrypted in transit (HTTPS), access is restricted per workspace with row-level security, and ingestion
         tokens are stored only as hashes.
       </p>
 
-      <h2 className={h2}>9. Children</h2>
+      <h2 className={h2}>10. Children</h2>
       <p className={p}>Tokup is a business tool and is not intended for anyone under 16.</p>
 
-      <h2 className={h2}>10. Changes</h2>
+      <h2 className={h2}>11. Changes</h2>
       <p className={p}>We will update the date above when this policy changes, and notify account holders of material changes by email.</p>
     </main>
   );
