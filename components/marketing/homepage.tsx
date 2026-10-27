@@ -170,7 +170,7 @@ function LogoStrip({ t }: P) {
                 "inline-flex items-center gap-2.5 rounded-full border px-4 py-2.5 text-[15px] font-semibold",
                 // Only Claude Code is wired up today (worksWithNote); the rest read as roadmap.
                 i === 0 ? "border-brand-green bg-surface-100 text-ink"
-                  : i === tools.length - 1 ? "border-dashed border-line text-ink-muted"
+                  : i === tools.length - 1 ? "border-dashed border-line bg-surface-100 text-ink-muted"
                   : "border-line bg-surface-100 text-ink-muted",
               )}>
               <ToolLogo name={logo} />
