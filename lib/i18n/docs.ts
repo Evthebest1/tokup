@@ -33,7 +33,7 @@ const en = {
       id: "what",
       title: "What Tokup does",
       blocks: [
-        { p: "Tokup shows where your team's Claude Code tokens and dollars go — by developer, project, session and model. It diagnoses wasteful patterns, estimates what fixing them saves, and forecasts month-end spend against your budgets." },
+        { p: "Tokup shows where your Claude Code tokens and dollars go (or your team's) — by developer, project, session and model. It diagnoses wasteful patterns, estimates what fixing them saves, and forecasts month-end spend against your budgets." },
         { p: "It reads Claude Code's built-in OpenTelemetry export: token counts and costs per request. Never your prompts or code." },
       ],
     },
@@ -74,13 +74,14 @@ const en = {
           ],
         },
         { p: "Tokup does not store prompts, code, file contents or model responses. Any other fields your configuration sends are discarded on receipt. Ingestion tokens are stored only as hashes. Details in the [Privacy Policy](/privacy)." },
+        { p: "Tokup may also combine usage metadata from many accounts, with every workspace, developer, project and session identifier removed, to improve its rules and models and publish aggregate benchmarks. To leave your workspace out, tick “Exclude this workspace's usage” in Settings." },
       ],
     },
     {
       id: "diagnostics",
       title: "Diagnostics",
       blocks: [
-        { p: "Tokup runs five rules over the last 7 days of usage — when you open the dashboard (if the last run is over an hour old) and once a day:" },
+        { p: "Tokup runs six rules — five over the last 7 days of usage, one learned from your last 28 days — when you open the dashboard (if the last run is over an hour old) and once a day:" },
         {
           ul: [
             "Session left open — a long session left idle, then resumed, that makes up a large share of its developer's weekly spend. A resumed session re-sends its whole context.",
@@ -88,9 +89,10 @@ const en = {
             "Cache-cost spike — a day whose cost jumped to several times the typical day, driven mostly by cache reads and writes.",
             "Top-tier model for short tasks — short, low-output sessions on a top-tier model that recur in a project; a cheaper model would do.",
             "Unusually expensive session — the week's most expensive session that no other rule explains, far above the typical one. No savings estimate, since there's no known cause.",
+            "Learned from your usage — top-tier sessions that look like work you already run successfully on a cheaper model (same size, similar tool success rate) in the same project. A recommendation built from your own history, not a fixed threshold.",
           ],
         },
-        { p: "The thresholds behind these rules are provisional starting points and will be retuned on real usage." },
+        { p: "The thresholds behind these rules are provisional starting points. Tokup also adapts them to you: a rule whose findings you keep dismissing (and never apply) waits for bigger savings before it speaks up again." },
         { h3: "Apply vs. Recommend" },
         { p: "Most findings are recommendations: Tokup explains the fix and you follow it, or dismiss the finding. The model finding can be applied: Tokup shows the exact settings change — a `\"model\"` line in the project's `.claude/settings.json`, or in `~/.claude/settings.json` for untagged usage." },
         { p: "Make the change, then click “I've made this change”. Tokup watches incoming usage and marks the fix verified once it sees the suggested model in use. Savings from verified fixes are shown as estimates. Revert marks a fix as reverted — remember to remove the line from your settings too." },
@@ -139,7 +141,7 @@ const fr: typeof en = {
       id: "what",
       title: "Ce que fait Tokup",
       blocks: [
-        { p: "Tokup montre où partent les tokens et les dollars Claude Code de votre équipe — par développeur, projet, session et modèle. Il détecte les usages coûteux, estime ce que leur correction fait économiser et prévoit la dépense de fin de mois face à vos budgets." },
+        { p: "Tokup montre où partent vos tokens et dollars Claude Code (ou ceux de votre équipe) — par développeur, projet, session et modèle. Il détecte les usages coûteux, estime ce que leur correction fait économiser et prévoit la dépense de fin de mois face à vos budgets." },
         { p: "Il lit l'export OpenTelemetry intégré de Claude Code : nombre de tokens et coût par requête. Jamais vos prompts ni votre code." },
       ],
     },
@@ -180,13 +182,14 @@ const fr: typeof en = {
           ],
         },
         { p: "Tokup ne conserve ni prompts, ni code, ni contenu de fichiers, ni réponses du modèle. Tout autre champ envoyé par votre configuration est supprimé à la réception. Les tokens d'ingestion ne sont conservés que sous forme de hachage. Détails dans la [Politique de confidentialité](/privacy)." },
+        { p: "Tokup peut aussi combiner les métadonnées d'usage de nombreux comptes, après suppression de tout identifiant d'espace de travail, de développeur, de projet et de session, pour améliorer ses règles et ses modèles et publier des benchmarks agrégés. Pour en exclure votre espace de travail, cochez « Exclure l'usage de cet espace de travail » dans Paramètres." },
       ],
     },
     {
       id: "diagnostics",
       title: "Diagnostics",
       blocks: [
-        { p: "Tokup applique cinq règles aux 7 derniers jours d'usage — à l'ouverture du tableau de bord (si la dernière analyse date de plus d'une heure) et une fois par jour :" },
+        { p: "Tokup applique six règles — cinq sur les 7 derniers jours d'usage, une apprise de vos 28 derniers jours — à l'ouverture du tableau de bord (si la dernière analyse date de plus d'une heure) et une fois par jour :" },
         {
           ul: [
             "Session restée ouverte — une longue session laissée inactive puis reprise, qui pèse lourd dans la dépense hebdomadaire de son développeur. Une session reprise renvoie tout son contexte.",
@@ -194,9 +197,10 @@ const fr: typeof en = {
             "Pic de coût du cache — un jour dont le coût atteint plusieurs fois celui d'un jour normal, surtout à cause des lectures et écritures de cache.",
             "Modèle haut de gamme pour des tâches courtes — des sessions courtes, avec peu de sortie, sur un modèle haut de gamme, qui se répètent dans un projet ; un modèle moins cher suffirait.",
             "Session anormalement coûteuse — la session la plus chère de la semaine qu'aucune autre règle n'explique, très au-dessus d'une session typique. Pas d'estimation d'économies, faute de cause identifiée.",
+            "Appris de votre usage — des sessions haut de gamme qui ressemblent à du travail que vous faites déjà avec succès sur un modèle moins cher (même taille, taux de réussite des outils comparable) dans le même projet. Une recommandation tirée de votre propre historique, pas d'un seuil fixe.",
           ],
         },
-        { p: "Les seuils de ces règles sont provisoires et seront réajustés sur l'usage réel." },
+        { p: "Les seuils de ces règles sont provisoires. Tokup les adapte aussi à vous : une règle dont vous ignorez sans cesse les constats (sans jamais en appliquer) attend des économies plus importantes avant de se manifester à nouveau." },
         { h3: "Appliquer ou recommander" },
         { p: "La plupart des constats sont des recommandations : Tokup explique le correctif et vous l'appliquez, ou vous ignorez le constat. Le constat sur le modèle peut être appliqué : Tokup montre le changement exact — une ligne `\"model\"` dans le `.claude/settings.json` du projet, ou dans `~/.claude/settings.json` pour l'usage non identifié." },
         { p: "Faites le changement, puis cliquez sur « J'ai fait ce changement ». Tokup surveille l'usage entrant et marque le correctif comme vérifié dès qu'il voit le modèle suggéré utilisé. Les économies des correctifs vérifiés sont affichées comme des estimations. Annuler marque un correctif comme annulé — pensez aussi à retirer la ligne de vos paramètres." },

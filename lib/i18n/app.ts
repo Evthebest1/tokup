@@ -33,7 +33,7 @@ const en = {
 
   // Shell
   navOverview: "Overview", navUsage: "Usage", navSettings: "Settings",
-  teamAdmin: "Team admin",
+  teamAdmin: "Admin",
   thisMonth: "This month",
   mainNav: "Main",
   navDiagnostics: "Diagnostics",
@@ -115,7 +115,7 @@ const en = {
   viewAllUsage: "View all usage",
   chartTotal: "Total",
   chartDay: "Day {d}",
-  subscriptionNote: "Your team is on a Claude subscription: costs shown are what the same usage would cost at API prices.",
+  subscriptionNote: "This workspace is on a Claude subscription: costs shown are what the same usage would cost at API prices.",
 
   // Empty state
   emptyTitle: "Connect Claude Code to see your usage",
@@ -152,7 +152,7 @@ const en = {
   setupStep2: "2. Optional: tag a project by changing tokup.project=… so spend splits by project.",
   setupStep3: "3. Start a new Claude Code session. Usage shows up on the Overview within seconds.",
   copy: "Copy", copied: "Copied",
-  billingTitle: "How your team pays for Claude Code",
+  billingTitle: "How you pay for Claude Code",
   billingSub: "Subscription seats (Pro, Max, Team, Enterprise) pay a flat fee, so Tokup labels their costs as API-equivalent.",
   billingApi: "API (pay per token)", billingSubscription: "Claude subscription",
   aggregateTitle: "Anonymized statistics",
@@ -215,7 +215,7 @@ const fr: typeof en = {
   signOut: "Se déconnecter",
 
   navOverview: "Vue d'ensemble", navUsage: "Usage", navSettings: "Paramètres",
-  teamAdmin: "Admin équipe",
+  teamAdmin: "Admin",
   thisMonth: "Ce mois-ci",
   mainNav: "Principal",
   navDiagnostics: "Diagnostics",
@@ -294,7 +294,7 @@ const fr: typeof en = {
   viewAllUsage: "Voir tout l'usage",
   chartTotal: "Total",
   chartDay: "Jour {d}",
-  subscriptionNote: "Votre équipe utilise un abonnement Claude : les coûts affichés correspondent au même usage aux tarifs de l'API.",
+  subscriptionNote: "Cet espace de travail utilise un abonnement Claude : les coûts affichés correspondent au même usage aux tarifs de l'API.",
 
   emptyTitle: "Connectez Claude Code pour voir votre usage",
   emptySub: "Tokup lit l'export OpenTelemetry intégré de Claude Code — nombre de tokens et coût par requête. Jamais vos prompts ni votre code. L'installation prend environ deux minutes.",
@@ -328,7 +328,7 @@ const fr: typeof en = {
   setupStep2: "2. Facultatif : identifiez un projet en modifiant tokup.project=… pour répartir la dépense par projet.",
   setupStep3: "3. Lancez une nouvelle session Claude Code. L'usage apparaît dans la vue d'ensemble en quelques secondes.",
   copy: "Copier", copied: "Copié",
-  billingTitle: "Comment votre équipe paie Claude Code",
+  billingTitle: "Comment vous payez Claude Code",
   billingSub: "Les postes sur abonnement (Pro, Max, Team, Enterprise) paient un forfait : Tokup affiche donc leurs coûts en équivalent API.",
   billingApi: "API (paiement au token)", billingSubscription: "Abonnement Claude",
   aggregateTitle: "Statistiques anonymisées",

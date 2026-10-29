@@ -12,7 +12,7 @@ const jetbrains = JetBrains_Mono({
 
 export const metadata: Metadata = {
   title: "Tokup",
-  description: "Token cost observability for AI coding tools.",
+  description: "Token cost observability for AI coding tools, for solo developers and small teams.",
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {

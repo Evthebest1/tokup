@@ -416,12 +416,12 @@ function Pricing({ t }: P) {
     {
       name: t.tierIndiv,
       price: <>{t.tierIndivPrice}<span className="text-base font-medium text-ink-faint">/{t.perMo}</span></>,
-      note: t.tierIndivNote, features: [t.indivF1, t.indivF2, t.indivF3, t.indivF4], cta: t.startFree, href: "/sign-up", primary: false,
+      note: t.tierIndivNote, features: [t.indivF1, t.indivF2, t.indivF3, t.indivF4], cta: t.startFree, href: "/sign-up", primary: true,
     },
     {
       name: t.tierTeam,
       price: <>{t.tierTeamPrice}<span className="text-base font-medium text-ink-faint">/{t.perSeatMo}</span></>,
-      note: t.tierTeamNote, features: [t.teamF1, t.teamF2, t.teamF3, t.teamF4], cta: t.startTrial, href: "/sign-up", primary: true,
+      note: t.tierTeamNote, features: [t.teamF1, t.teamF2, t.teamF3, t.teamF4], cta: t.startTrial, href: "/sign-up", primary: false,
     },
     { name: t.tierEnt, price: <>{t.talkToUs}</>, note: t.tierEntNote, features: [t.entF1, t.entF2, t.entF3, t.entF4], cta: t.talkToSales, href: "#contact", primary: false },
   ];

@@ -35,6 +35,7 @@ The product spec and prototypes live outside the repo, in `OneDrive/Documents/To
 - **i18n**: EN/FR dictionaries in `lib/i18n/site.ts` (homepage) and `lib/i18n/app.ts` (product). No hardcoded UI strings.
 
 - **Aggregate dataset consent**: `workspaces.aggregate_opt_out` (Settings toggle; default = included, legitimate interest). /privacy, /terms and /dpa reserve anonymized, aggregated use. No aggregate pipeline exists yet; any future one must exclude opted-out workspaces.
+  - **Deferred, not rejected (addendum §2):** Harness²-style automatic harness rewriting. It unlocks under the same conditions as autonomous v2: a recommend-only trust track record plus enough real usage. Keep it as an open point in roadmap reviews.
   - **⚠ Needs a real lawyer's review before the aggregate data is put to any real use** (a published benchmark report, training a classifier, any licensing). That review is not needed for launch, but the generated privacy/terms text must not stand in for it once the data gets used. Licensing data to third parties is not covered at all.
 
 ## Commands
