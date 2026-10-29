@@ -82,7 +82,7 @@ function Header({ t, lang }: P & { lang: Lang }) {
           </Link>
           <Link href="/sign-up"
             className="rounded-[8px] bg-[#1c2420] px-3 py-2.5 text-[13px] font-semibold whitespace-nowrap text-white hover:bg-[#29251c] sm:px-[18px] sm:text-sm">
-            {t.startFree}
+            {t.headerCta}
           </Link>
         </div>
       </div>
@@ -103,7 +103,7 @@ function Hero({ t }: P) {
           <p className="m-0 max-w-[480px] text-base leading-normal text-ink-muted">{t.heroSub}</p>
           <div className="mt-2 flex flex-wrap gap-3">
             <Link href="/sign-up" className={btnPrimary}>{t.startFree}</Link>
-            <a href="#fleet" className={btnOutline}>{t.heroCta2}</a>
+            <a href="#pillars" className={btnOutline}>{t.heroCta2}</a>
           </div>
           <div className="mt-3 flex flex-wrap gap-6 text-[13px] text-ink-faint">
             <span>{t.heroNote1}</span>
@@ -319,7 +319,7 @@ function Budgets({ t }: P) {
               <div>
                 <div className="text-xs font-medium text-ink-faint">{t.budgetLabel}</div>
                 <div className="font-mono text-xl font-semibold text-ink">
-                  $3,000 <span className="text-sm font-medium text-ink-faint">{t.cap}</span>
+                  $300 <span className="text-sm font-medium text-ink-faint">{t.cap}</span>
                 </div>
               </div>
               <div className={cn(tag, "bg-surface-300 text-brand-yellow")}>{t.onTrack}</div>
@@ -338,7 +338,7 @@ function Budgets({ t }: P) {
               ))}
             </div>
             <div className={cn("mt-2 text-xs text-ink-faint", motion.slideIn)} style={at(0, "1300ms")}>
-              {t.projectedLabel} <span className="font-mono font-semibold text-brand-orange">$3,320</span> {t.overCap}
+              {t.projectedLabel} <span className="font-mono font-semibold text-brand-orange">$332</span> {t.overCap}
             </div>
           </div>
         </Reveal>
@@ -420,7 +420,7 @@ function Pricing({ t }: P) {
     {
       name: t.tierTeam,
       price: <>{t.tierTeamPrice}<span className="text-base font-medium text-ink-faint">/{t.perSeatMo}</span></>,
-      note: t.tierTeamNote, features: [t.teamF1, t.teamF2, t.teamF3, t.teamF4], cta: t.startTrial, href: "/sign-up", primary: false,
+      note: t.tierTeamNote, features: [t.teamF1, t.teamF2, t.teamF3, t.teamF4], cta: t.startTeam, href: "/sign-up", primary: false,
     },
   ];
   return (
