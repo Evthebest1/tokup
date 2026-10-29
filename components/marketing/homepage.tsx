@@ -70,7 +70,6 @@ function Header({ t, lang }: P & { lang: Lang }) {
         </Link>
         <nav className="hidden shrink-0 flex-nowrap items-center gap-6 whitespace-nowrap lg:flex">
           <a href="#pillars" className={navLink}>{t.navProduct}</a>
-          <a href="#fleet" className={navLink}>{t.navFleet}</a>
           <a href="#roi" className={navLink}>{t.navRoi}</a>
           <a href="#pricing" className={navLink}>{t.navPricing}</a>
           <Link href="/docs" className={navLink}>{t.navDocs}</Link>
@@ -423,7 +422,6 @@ function Pricing({ t }: P) {
       price: <>{t.tierTeamPrice}<span className="text-base font-medium text-ink-faint">/{t.perSeatMo}</span></>,
       note: t.tierTeamNote, features: [t.teamF1, t.teamF2, t.teamF3, t.teamF4], cta: t.startTrial, href: "/sign-up", primary: false,
     },
-    { name: t.tierEnt, price: <>{t.talkToUs}</>, note: t.tierEntNote, features: [t.entF1, t.entF2, t.entF3, t.entF4], cta: t.talkToSales, href: "#contact", primary: false },
   ];
   return (
     <section id="pricing" className="w-full scroll-mt-4 py-[88px]">
@@ -457,6 +455,9 @@ function Pricing({ t }: P) {
         <div className="mx-auto mt-7 max-w-[560px] rounded-md border border-dashed border-line px-5 py-3.5 text-center">
           <span className="text-[13px] text-ink-muted">{t.startupBanner}</span>
         </div>
+        <p className="m-0 mt-4 text-center text-[13px] text-ink-faint">
+          {t.entLine} <a href="#contact" className="font-semibold text-ink hover:text-brand-green">{t.talkToUs}</a>
+        </p>
       </div>
     </section>
   );
@@ -478,7 +479,7 @@ function FinalCta({ t }: P) {
             <Link href="/sign-up" className={btnPrimary}>{t.startFree}</Link>
             <a href="#contact"
               className="inline-flex items-center justify-center rounded-md border border-[#5a5040] px-6 py-3.5 text-[15px] font-semibold whitespace-nowrap text-[#f3efe6] hover:border-[#f3efe6]">
-              {t.talkToSales}
+              {t.talkToUs}
             </a>
           </div>
         </div>
@@ -547,11 +548,11 @@ export function Homepage({ t, lang }: P & { lang: Lang }) {
         <PainQuotes t={t} />
         <LogoStrip t={t} />
         <Pillars t={t} />
-        <Fleet t={t} />
         <WhyNot t={t} />
         <Budgets t={t} />
         <Chat t={t} />
         <Roi t={t} />
+        <Fleet t={t} />
         <Pricing t={t} />
         <FinalCta t={t} />
         <Contact t={t} />

@@ -15,8 +15,8 @@ const morph = "transition-[d] duration-300 ease-out motion-reduce:transition-non
 const fieldLabel ="mb-1.5 block text-[13px] font-semibold text-ink";
 
 export function RoiCalculator({ t }: { t: SiteCopy }) {
-  const [mode, setMode] = useState<RoiInput["mode"]>("estimate");
-  const [teamSize, setTeamSize] = useState(20);
+  const [mode, setMode] = useState<RoiInput["mode"]>("custom");
+  const [teamSize, setTeamSize] = useState(1);
   const [customSpend, setCustomSpend] = useState("");
   const [timeframe, setTimeframe] = useState<RoiInput["timeframe"]>("month");
   // Kept for context only; it intentionally does not affect the estimate.
@@ -33,11 +33,11 @@ export function RoiCalculator({ t }: { t: SiteCopy }) {
   return (
     <div className={cn(card, "mx-auto flex max-w-[920px] flex-col gap-6 p-6 sm:p-9")}>
       <div className="flex flex-wrap gap-0.5 self-start rounded-full bg-surface-300 p-[3px]">
-        <button type="button" aria-pressed={mode === "estimate"} className={seg(mode === "estimate")} onClick={() => setMode("estimate")}>
-          {t.roiModeEstimate}
-        </button>
         <button type="button" aria-pressed={mode === "custom"} className={seg(mode === "custom")} onClick={() => setMode("custom")}>
           {t.roiModeCustom}
+        </button>
+        <button type="button" aria-pressed={mode === "estimate"} className={seg(mode === "estimate")} onClick={() => setMode("estimate")}>
+          {t.roiModeEstimate}
         </button>
       </div>
 
@@ -64,7 +64,7 @@ export function RoiCalculator({ t }: { t: SiteCopy }) {
         <div className="flex flex-wrap gap-4">
           <div className="flex-[1_1_220px]">
             <label htmlFor={`${id}-spend`} className={fieldLabel}>{t.roiCustomSpendLabel}</label>
-            <input id={`${id}-spend`} className={cn(field, "font-mono")} type="number" min={0} step={1} inputMode="decimal" placeholder="2500"
+            <input id={`${id}-spend`} className={cn(field, "font-mono")} type="number" min={0} step={1} inputMode="decimal" placeholder="200"
               value={customSpend} onChange={(e) => setCustomSpend(e.target.value)} />
           </div>
           <div className="flex-[1_1_220px]">
@@ -76,7 +76,7 @@ export function RoiCalculator({ t }: { t: SiteCopy }) {
           </div>
           <div className="flex-[1_1_220px]">
             <label htmlFor={`${id}-devs`} className={fieldLabel}>{t.roiCustomDevsLabel}</label>
-            <input id={`${id}-devs`} className={cn(field, "font-mono")} type="number" min={1} step={1} placeholder="20"
+            <input id={`${id}-devs`} className={cn(field, "font-mono")} type="number" min={1} step={1} placeholder="1"
               value={customDevs} onChange={(e) => setCustomDevs(e.target.value)} />
           </div>
         </div>

@@ -9,22 +9,23 @@ import { card, tag } from "./ui";
 const tagGreen = cn(tag, "bg-surface-300 text-brand-green-strong");
 const label = "mb-2.5 text-xs font-medium text-ink-faint";
 
-const SAVED = 4280;
+const SAVED = 86; // a solo developer's month, not a team's
 const bars = [
-  { tool: "Claude Code", pct: "72%", color: "bg-brand-green", value: "$2,190" },
-  { tool: "Codex", pct: "44%", color: "bg-brand-yellow", value: "$1,340" },
-  { tool: "Cursor", pct: "26%", color: "bg-brand-orange", value: "$810" },
+  { tool: "Opus", pct: "72%", color: "bg-brand-green", value: "$312" },
+  { tool: "Sonnet", pct: "44%", color: "bg-brand-yellow", value: "$148" },
+  { tool: "Haiku", pct: "26%", color: "bg-brand-orange", value: "$21" },
 ];
 // Fixed order (no randomness) so the server and client render the same first frame.
 const sessions = [
-  ["Claude Code", "opus", "$0.42"],
-  ["Cursor", "sonnet", "$0.08"],
-  ["Codex", "gpt-5", "$0.17"],
-  ["Claude Code", "sonnet", "$0.11"],
-  ["Claude Code", "haiku", "$0.02"],
-  ["Codex", "gpt-5-mini", "$0.04"],
-  ["Cursor", "opus", "$0.36"],
-  ["Claude Code", "opus", "$1.12"],
+  // Claude Code only: the one tool Tokup ingests today.
+  ["payments-api", "opus", "$0.42"],
+  ["web-app", "sonnet", "$0.08"],
+  ["cli", "sonnet", "$0.17"],
+  ["payments-api", "sonnet", "$0.11"],
+  ["web-app", "haiku", "$0.02"],
+  ["cli", "haiku", "$0.04"],
+  ["web-app", "opus", "$0.36"],
+  ["payments-api", "opus", "$1.12"],
 ];
 const FEED_ROWS = 3;
 
