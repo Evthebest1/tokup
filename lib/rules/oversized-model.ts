@@ -1,6 +1,6 @@
 import { costOf, findEntry, normalizeModelId } from "@/lib/catalog";
 import { OVERSIZED } from "./thresholds";
-import { isoWeek, round2, type Finding, type RuleContext } from "./types";
+import { floorUsd, isoWeek, round2, type Finding, type RuleContext } from "./types";
 
 // Short, low-output sessions on a top-tier model that recur in a project:
 // candidates for routing to a cheaper model. Savings = the same tokens
@@ -30,7 +30,7 @@ export function oversizedModel(ctx: RuleContext): Finding[] {
   const out: Finding[] = [];
   for (const [project, g] of groups) {
     const savings = g.actual - g.repriced;
-    if (g.sessions < OVERSIZED.minSessions || savings < OVERSIZED.minWeeklySavingsUsd) continue;
+    if (g.sessions < OVERSIZED.minSessions || savings < floorUsd(ctx, "oversized_model", OVERSIZED.minWeeklySavingsUsd)) continue;
     out.push({
       ruleId: "oversized_model",
       severity: "medium",

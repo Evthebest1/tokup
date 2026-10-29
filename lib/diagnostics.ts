@@ -4,7 +4,8 @@ import { routeModelVerified, type RouteModelPayload } from "@/lib/apply";
 import type { CatalogEntry } from "@/lib/catalog";
 import { loadCatalog } from "@/lib/ingest/store";
 import { runRules } from "@/lib/rules";
-import { CACHE_SPIKE, LOOKBACK_DAYS, RERUN_AFTER_MINUTES } from "@/lib/rules/thresholds";
+import { CACHE_SPIKE, LEARNED, LOOKBACK_DAYS, RERUN_AFTER_MINUTES, TUNING } from "@/lib/rules/thresholds";
+import { tuningFrom } from "@/lib/rules/tuning";
 import type { Req, Sess } from "@/lib/rules/types";
 import { serviceClient } from "@/lib/supabase/service";
 
@@ -16,23 +17,33 @@ const PAGE = 1000; // Supabase's default max rows per request
 export async function runDiagnostics(ws: string, now = new Date()) {
   const db = serviceClient();
   const from = new Date(now.getTime() - LOOKBACK_DAYS * 86_400_000);
+  const histFrom = new Date(now.getTime() - LEARNED.lookbackDays * 86_400_000);
   const dailyFrom = new Date(from.getTime() - (CACHE_SPIKE.baselineDays + 1) * 86_400_000);
 
-  const [catalog, reqRows, sessRows, daily] = await Promise.all([
+  const [catalog, reqRows, sessRows, toolRows, feedback, daily] = await Promise.all([
     loadCatalog(),
     pageAll((a, b) =>
       db.from("api_requests")
         .select("session_id, ts, model, input_tokens, output_tokens, cache_read_tokens, cache_creation_tokens, cost_usd")
-        .eq("workspace_id", ws).gte("ts", from.toISOString()).order("ts").range(a, b),
+        .eq("workspace_id", ws).gte("ts", histFrom.toISOString()).order("ts").range(a, b),
     ),
     pageAll((a, b) =>
-      db.from("sessions").select("id, developer_id, project").eq("workspace_id", ws).gte("last_event_at", from.toISOString()).order("id").range(a, b),
+      db.from("sessions").select("id, developer_id, project").eq("workspace_id", ws).gte("last_event_at", histFrom.toISOString()).order("id").range(a, b),
+    ),
+    pageAll((a, b) =>
+      db.from("tool_events").select("session_id, success").eq("workspace_id", ws).gte("ts", histFrom.toISOString()).order("id").range(a, b),
+    ),
+    pageAll((a, b) =>
+      db.from("findings").select("rule_id, status").eq("workspace_id", ws)
+        .gte("updated_at", new Date(now.getTime() - TUNING.lookbackDays * 86_400_000).toISOString()).order("id").range(a, b),
     ),
     db.rpc("usage_daily", { ws, p_from: dailyFrom.toISOString(), p_to: now.toISOString() }),
   ]);
   if (daily.error) throw new Error(`usage_daily: ${daily.error.message}`);
 
-  const sessions = buildSessions(reqRows, sessRows);
+  // Existing rules see only the lookback; learned rules see the longer history.
+  const sessions = buildSessions(reqRows.filter((r) => Date.parse(r.ts) >= from.getTime()), sessRows);
+  const history = buildSessions(reqRows, sessRows, toolRows);
   const byDay = new Map<string, number>();
   for (const r of daily.data ?? []) byDay.set(r.day, (byDay.get(r.day) ?? 0) + Number(r.cost_usd));
 
@@ -41,6 +52,8 @@ export async function runDiagnostics(ws: string, now = new Date()) {
     sessions,
     daily: [...byDay].map(([day, cost]) => ({ day, cost })).sort((a, b) => a.day.localeCompare(b.day)),
     catalog: catalog as CatalogEntry[],
+    history,
+    tuning: tuningFrom(feedback),
   });
 
   if (findings.length) {
@@ -120,8 +133,15 @@ type ReqRow = {
 };
 type SessRow = { id: string; developer_id: string | null; project: string | null };
 
-export function buildSessions(reqRows: ReqRow[], sessRows: SessRow[]): Sess[] {
+export function buildSessions(reqRows: ReqRow[], sessRows: SessRow[], toolRows?: { session_id: string; success: boolean | null }[]): Sess[] {
   const meta = new Map(sessRows.map((s) => [s.id, s]));
+  const tools = new Map<string, { calls: number; fails: number }>();
+  for (const t of toolRows ?? []) {
+    const c = tools.get(t.session_id) ?? { calls: 0, fails: 0 };
+    c.calls += 1;
+    if (t.success === false) c.fails += 1;
+    tools.set(t.session_id, c);
+  }
   const grouped = new Map<string, Req[]>();
   for (const r of reqRows) {
     const list = grouped.get(r.session_id) ?? [];
@@ -149,6 +169,7 @@ export function buildSessions(reqRows: ReqRow[], sessRows: SessRow[]): Sess[] {
       reqs,
       cost: reqs.reduce((s, r) => s + r.cost, 0),
       primaryModel,
+      ...(toolRows && { toolCalls: tools.get(id)?.calls ?? 0, toolFails: tools.get(id)?.fails ?? 0 }),
     };
   });
 }

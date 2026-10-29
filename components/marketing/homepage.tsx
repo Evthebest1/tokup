@@ -413,7 +413,11 @@ function Roi({ t }: P) {
 /* ---------------- Pricing ---------------- */
 function Pricing({ t }: P) {
   const tiers = [
-    { name: t.tierIndiv, price: <>$0</>, note: t.tierIndivNote, features: [t.indivF1, t.indivF2, t.indivF3], cta: t.startFree, href: "/sign-up", primary: false },
+    {
+      name: t.tierIndiv,
+      price: <>{t.tierIndivPrice}<span className="text-base font-medium text-ink-faint">/{t.perMo}</span></>,
+      note: t.tierIndivNote, features: [t.indivF1, t.indivF2, t.indivF3, t.indivF4], cta: t.startFree, href: "/sign-up", primary: false,
+    },
     {
       name: t.tierTeam,
       price: <>{t.tierTeamPrice}<span className="text-base font-medium text-ink-faint">/{t.perSeatMo}</span></>,

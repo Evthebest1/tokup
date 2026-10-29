@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { LegalPage, Mail, a, h2, p, ul } from "@/components/marketing/legal";
+import { LegalPage, Mail, a, h2, h3, p, ul } from "@/components/marketing/legal";
 
 export const metadata: Metadata = { title: "Privacy Policy — Tokup" };
 
-const UPDATED = "27 October 2026"; // bump on every content change
+const UPDATED = "29 October 2026"; // bump on every content change
 
 export default function PrivacyPage() {
   return (
@@ -31,8 +31,24 @@ export default function PrivacyPage() {
         <li>To show your dashboard, diagnostics, budgets and forecasts (performance of a contract).</li>
         <li>To reply to messages you send us (legitimate interest).</li>
         <li>To keep the service secure and working (legitimate interest).</li>
+        <li>To produce anonymized, aggregated statistics, as described below (legitimate interest; you can opt out).</li>
       </ul>
-      <p className={p}>We do not sell your data, use it for advertising, or use it to train AI models.</p>
+      <p className={p}>We do not sell your data or use it for advertising.</p>
+
+      <h3 className={h3}>Anonymized, aggregated statistics</h3>
+      <p className={p}>
+        We may take usage telemetry metadata (model, token counts, cost, duration, tool names and outcomes, and the
+        shape of sessions), remove workspace, developer, email, project and session identifiers, and combine it across
+        many accounts. We use the result to improve Tokup&apos;s diagnostic rules, to train Tokup&apos;s own models (for
+        example, classifiers that recognise which kinds of requests a cheaper model handles well), and to publish
+        aggregate benchmarks about the cost of AI coding tools. Nothing published or used this way identifies you, your
+        organisation or your developers, and it never contains prompts, code or responses, because we never store them.
+      </p>
+      <p className={p}>
+        A workspace admin can opt out at any time in Settings (&quot;Exclude this workspace&apos;s usage&quot;). From then
+        on that workspace&apos;s data is left out of any new aggregate dataset. We do not license or sell this data to
+        third parties; if that ever changes, we will update this policy and notify account holders first.
+      </p>
       <p className={p}>
         An email address is required to create an account; without it we cannot provide the service. We do not make
         decisions about you based solely on automated processing.
@@ -42,7 +58,8 @@ export default function PrivacyPage() {
       <p className={p}>
         When a workspace admin connects their team&apos;s Claude Code usage, the organisation that admin represents is
         the controller of its developers&apos; telemetry, and Tokup processes it on that organisation&apos;s behalf and
-        only on its instructions. Developers whose usage is tracked should contact their organisation first to exercise
+        only on its instructions, except for producing the anonymized statistics described in section 2, which Tokup
+        does as its own controller and which the admin can switch off. Developers whose usage is tracked should contact their organisation first to exercise
         their rights; we will help the organisation respond.
       </p>
 

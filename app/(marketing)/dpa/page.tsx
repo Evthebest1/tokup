@@ -4,7 +4,7 @@ import { LegalPage, Mail, a, h2, h3, p, table, td, th, ul } from "@/components/m
 
 export const metadata: Metadata = { title: "Data Processing Addendum — Tokup" };
 
-const UPDATED = "27 October 2026"; // bump on every content change
+const UPDATED = "29 October 2026"; // bump on every content change
 
 const SUBPROCESSORS: [name: string, purpose: string, location: string][] = [
   ["Supabase", "Database and authentication", "Paris, France (EU, eu-west-3)"],
@@ -45,6 +45,14 @@ export default function DpaPage() {
         </li>
         <li><strong>Special categories:</strong> none are intended or required. The Customer must not send them.</li>
       </ul>
+      <p className={p}>
+        <strong>Anonymized statistics.</strong> The Customer instructs and authorises Tokup to anonymize usage metadata
+        (removing workspace, developer, email, project and session identifiers) and to combine it with other
+        customers&apos; data into aggregated statistics. Once anonymized, that data is no longer personal data, and Tokup
+        uses it as its own controller, as described in the <Link className={a} href="/privacy">Privacy Policy</Link>.
+        The Customer can withdraw this instruction at any time in Settings (&quot;Exclude this workspace&apos;s
+        usage&quot;).
+      </p>
 
       <h2 className={h2}>3. Tokup&apos;s obligations</h2>
       <p className={p}>Tokup will:</p>

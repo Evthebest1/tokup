@@ -1,5 +1,5 @@
 import { OUTLIER } from "./thresholds";
-import { median, round2, type Finding, type RuleContext } from "./types";
+import { floorUsd, median, round2, type Finding, type RuleContext } from "./types";
 
 // The week's most expensive session that no other rule explains, when it
 // stands far above the typical one — surfaced even without a root cause so
@@ -10,7 +10,7 @@ export function outlierTask(ctx: RuleContext, explained: Set<string>): Finding[]
   const candidates = ctx.sessions.filter((s) => !explained.has(s.id));
   if (candidates.length === 0 || med <= 0) return [];
   const top = candidates.reduce((a, b) => (b.cost > a.cost ? b : a));
-  if (top.cost < OUTLIER.minSessionCostUsd || top.cost < OUTLIER.minMultipleOfMedian * med) return [];
+  if (top.cost < floorUsd(ctx, "outlier_task", OUTLIER.minSessionCostUsd) || top.cost < OUTLIER.minMultipleOfMedian * med) return [];
   return [
     {
       ruleId: "outlier_task",

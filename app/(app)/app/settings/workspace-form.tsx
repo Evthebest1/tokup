@@ -5,7 +5,9 @@ import { btnPrimary } from "@/components/dashboard/ui";
 import type { AppCopy } from "@/lib/i18n/app";
 import { updateWorkspace } from "./actions";
 
-export function WorkspaceForm({ t, name, billingMode }: { t: AppCopy; name: string; billingMode: "api" | "subscription" }) {
+export function WorkspaceForm({ t, name, billingMode, aggregateOptOut }: {
+  t: AppCopy; name: string; billingMode: "api" | "subscription"; aggregateOptOut: boolean;
+}) {
   const [status, setStatus] = useState<"idle" | "saved" | "error">("idle");
   const [pending, start] = useTransition();
   const submit = (fd: FormData) =>
@@ -33,6 +35,16 @@ export function WorkspaceForm({ t, name, billingMode }: { t: AppCopy; name: stri
             {mode === "api" ? t.billingApi : t.billingSubscription}
           </label>
         ))}
+      </fieldset>
+
+      <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
+        <legend className="mb-1 text-[13px] font-semibold text-ink">{t.aggregateTitle}</legend>
+        <p className="m-0 mb-1 text-xs text-ink-muted">{t.aggregateSub}</p>
+        <input type="hidden" name="aggregate_shown" value="1" />
+        <label className="flex cursor-pointer items-center gap-2.5 text-[13px] text-ink">
+          <input type="checkbox" name="aggregate_opt_out" defaultChecked={aggregateOptOut} className="accent-brand-green" />
+          {t.aggregateOptOut}
+        </label>
       </fieldset>
 
       <div className="flex items-center gap-3">

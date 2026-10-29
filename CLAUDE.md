@@ -3,6 +3,7 @@
 Token-cost observability for AI coding tools. v1 covers **Claude Code only**. Live at https://tokup.dev.
 The product spec and prototypes live outside the repo, in `OneDrive/Documents/Tokup Build`:
 - `tokup-spec.md` (§9 = v1 scope);
+- `tokup-spec-addendum-2026-10-29.md` (FR): overrides the spec where they conflict. Target = solo devs + small startup teams (no large companies), Individual becomes a paid self-serve tier ($15/mo directional, Stripe still deferred), learned rules, consent for an anonymized aggregate dataset;
 - `tokup-homepage-source.dc.html` and `tokup-dashboard-source.dc.html`.
 
 ## Stack
@@ -19,6 +20,10 @@ The product spec and prototypes live outside the repo, in `OneDrive/Documents/To
 - **ModelCatalog** (`model_catalog` table, `lib/catalog.ts`): the only source of prices. Versioned by `effective_from`; never UPDATE prices in place. Unknown models stay unpriced, never guessed.
   - Cache writes are priced at the 1h rate when that reproduces Claude Code's own `cost_usd`.
 - **Diagnose**: 5 pure rules in `lib/rules/`. **All thresholds live in `lib/rules/thresholds.ts` and are provisional.** Retune on real usage.
+  - **Learned rules** (addendum §2), personalized per account from its own history:
+    - `learned_routing` (`lib/rules/learned-routing.ts`): over 28 days, top-tier sessions whose shape (request count × output size) the account already runs on a cheaper model with a tool success rate no worse. Recommend-only, since settings can't route by session shape. Skips projects `oversized_model` flagged.
+    - Per-account tuning (`lib/rules/tuning.ts`): a rule dismissed 3+/6+ times in 28 days with no applied fix gets its USD floor ×2/×4 (`floorUsd`).
+    - The JEV-style "replace classification calls with a classifier" idea is deliberately not built: OTel has no prompt content, Claude Code's calls can't be swapped, and it targets SDK workloads (spec §4 excludes them).
   - `lib/diagnostics.ts` runs them when the dashboard opens (if the last run is over 1h old) and in the daily Vercel cron (`/api/cron/diagnostics`, `CRON_SECRET`).
 - **Forecast** (`lib/forecast.ts`):
   - as-is = month-to-date + trailing 7×24h rate × days left;
@@ -28,6 +33,9 @@ The product spec and prototypes live outside the repo, in `OneDrive/Documents/To
   - Email links use `token_hash` (custom templates) and work on any device.
   - One workspace per admin (`ensure_workspace()`).
 - **i18n**: EN/FR dictionaries in `lib/i18n/site.ts` (homepage) and `lib/i18n/app.ts` (product). No hardcoded UI strings.
+
+- **Aggregate dataset consent**: `workspaces.aggregate_opt_out` (Settings toggle; default = included, legitimate interest). /privacy, /terms and /dpa reserve anonymized, aggregated use. No aggregate pipeline exists yet; any future one must exclude opted-out workspaces.
+  - **⚠ Needs a real lawyer's review before the aggregate data is put to any real use** (a published benchmark report, training a classifier, any licensing). That review is not needed for launch, but the generated privacy/terms text must not stand in for it once the data gets used. Licensing data to third parties is not covered at all.
 
 ## Commands
 - `npm run dev -- -p 3100` runs locally. Don't run `npm run build` while dev is running: they share `.next`.

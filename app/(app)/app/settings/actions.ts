@@ -31,7 +31,7 @@ export async function updateWorkspace(form: FormData): Promise<{ ok: boolean }> 
   const { supabase, workspace } = await currentWorkspace();
   const name = String(form.get("name") ?? "").trim();
   const billing = String(form.get("billing_mode") ?? "");
-  const patch: Record<string, string> = {};
+  const patch: Record<string, string | boolean> = {};
   if (form.has("name")) {
     if (name.length < 1 || name.length > 80) return { ok: false };
     patch.name = name;
@@ -40,6 +40,8 @@ export async function updateWorkspace(form: FormData): Promise<{ ok: boolean }> 
     if (billing !== "api" && billing !== "subscription") return { ok: false };
     patch.billing_mode = billing;
   }
+  // An unchecked box isn't submitted, so the form marks that the field was shown.
+  if (form.has("aggregate_shown")) patch.aggregate_opt_out = form.get("aggregate_opt_out") === "on";
   const { error } = await supabase.from("workspaces").update(patch).eq("id", workspace.id);
   if (error) return { ok: false };
   revalidatePath("/app", "layout");

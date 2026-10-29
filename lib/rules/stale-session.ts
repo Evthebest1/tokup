@@ -1,5 +1,5 @@
 import { STALE } from "./thresholds";
-import { round2, type Finding, type RuleContext } from "./types";
+import { floorUsd, round2, type Finding, type RuleContext } from "./types";
 
 // A session left open, then resumed after a long idle gap, that ends up a big
 // share of its developer's spend. Spend after the first long gap is the
@@ -10,7 +10,7 @@ export function staleSession(ctx: RuleContext): Finding[] {
 
   const out: Finding[] = [];
   for (const s of ctx.sessions) {
-    if (s.cost < STALE.minSessionCostUsd || s.reqs.length < 2) continue;
+    if (s.cost < floorUsd(ctx, "stale_session", STALE.minSessionCostUsd) || s.reqs.length < 2) continue;
     const spanH = (s.reqs[s.reqs.length - 1].ts - s.reqs[0].ts) / 3_600_000;
     if (spanH < STALE.minSpanHours) continue;
 

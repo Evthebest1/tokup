@@ -1,6 +1,6 @@
 import { findEntry } from "@/lib/catalog";
 import { RESEND } from "./thresholds";
-import { round2, type Finding, type RuleContext } from "./types";
+import { floorUsd, round2, type Finding, type RuleContext } from "./types";
 
 // A session repeatedly sending a large prompt that isn't served from cache.
 // Savings: every repeat after the first, re-priced at the cache-read rate.
@@ -20,7 +20,7 @@ export function contextResend(ctx: RuleContext): Finding[] {
       const e = findEntry(ctx.catalog, r.model, new Date(r.ts));
       if (e) waste += (r.input * (e.price_input - e.price_cache_read) + r.cacheCreation * (e.price_cache_write_1h - e.price_cache_read)) / 1_000_000;
     }
-    if (repeats < RESEND.minRepeats || waste < RESEND.minSavingsUsd) continue;
+    if (repeats < RESEND.minRepeats || waste < floorUsd(ctx, "context_resend", RESEND.minSavingsUsd)) continue;
     out.push({
       ruleId: "context_resend",
       severity: repeats >= RESEND.highRepeats ? "high" : "medium",

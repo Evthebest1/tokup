@@ -17,6 +17,8 @@ export type Sess = {
   reqs: Req[]; // sorted by ts
   cost: number;
   primaryModel: string | null;
+  toolCalls?: number; // tool_result events, when loaded (learned rules only)
+  toolFails?: number;
 };
 
 export type RuleContext = {
@@ -24,9 +26,16 @@ export type RuleContext = {
   sessions: Sess[]; // sessions with requests in the lookback window
   daily: { day: string; cost: number }[]; // workspace cost per UTC day, lookback + baseline
   catalog: CatalogEntry[];
+  // Learned rules: the account's own longer history (LEARNED.lookbackDays),
+  // with tool stats, and per-rule floor multipliers learned from its feedback.
+  history?: Sess[];
+  tuning?: Partial<Record<RuleId, number>>;
 };
 
-export type RuleId = "stale_session" | "cache_spike" | "oversized_model" | "context_resend" | "outlier_task";
+export type RuleId = "stale_session" | "cache_spike" | "oversized_model" | "context_resend" | "outlier_task" | "learned_routing";
+
+// A rule's USD floor, raised for accounts that keep dismissing its findings.
+export const floorUsd = (ctx: RuleContext, rule: RuleId, usd: number) => usd * (ctx.tuning?.[rule] ?? 1);
 
 // params hold the numbers the UI renders into localized copy; no prose here.
 export type Finding = {

@@ -1,6 +1,6 @@
 import { findEntry } from "@/lib/catalog";
 import { CACHE_SPIKE, LOOKBACK_DAYS } from "./thresholds";
-import { median, round2, type Finding, type RuleContext } from "./types";
+import { floorUsd, median, round2, type Finding, type RuleContext } from "./types";
 
 const dayOf = (ts: number) => new Date(ts).toISOString().slice(0, 10);
 
@@ -26,7 +26,7 @@ export function cacheSpike(ctx: RuleContext): Finding[] {
   const out: Finding[] = [];
   for (const { day, cost } of ctx.daily) {
     // Completed days inside the lookback only: today is still in progress.
-    if (day >= today || day < lookbackStart || cost < CACHE_SPIKE.minDayCostUsd) continue;
+    if (day >= today || day < lookbackStart || cost < floorUsd(ctx, "cache_spike", CACHE_SPIKE.minDayCostUsd)) continue;
 
     const base: number[] = [];
     for (let i = 1; i <= CACHE_SPIKE.baselineDays; i++) {

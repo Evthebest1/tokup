@@ -4,7 +4,7 @@ import { LegalPage, Mail, a, h2, p, ul } from "@/components/marketing/legal";
 
 export const metadata: Metadata = { title: "Terms of Service — Tokup" };
 
-const UPDATED = "27 October 2026"; // bump on every content change
+const UPDATED = "29 October 2026"; // bump on every content change
 
 export default function TermsPage() {
   return (
@@ -56,8 +56,10 @@ export default function TermsPage() {
       <h2 className={h2}>6. Your data</h2>
       <p className={p}>
         You (the Customer) own the data you send to Tokup. You grant us a licence to host, process and display it only as
-        needed to operate and secure the service for you. We do not sell it, use it for advertising, or use it to train
-        AI models. Where Tokup processes your developers&apos; telemetry, our{" "}
+        needed to operate and secure the service for you, and to derive anonymized, aggregated statistics from usage
+        metadata as described in the Privacy Policy (which never identify you or your developers, and which a workspace
+        admin can opt out of in Settings). Tokup owns those aggregated statistics. We do not sell your data or use it
+        for advertising. Where Tokup processes your developers&apos; telemetry, our{" "}
         <Link className={a} href="/dpa">Data Processing Addendum</Link> applies and forms part of these terms. Our{" "}
         <Link className={a} href="/privacy">Privacy Policy</Link> explains how we handle personal data.
       </p>

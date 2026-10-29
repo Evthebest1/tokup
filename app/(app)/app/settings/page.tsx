@@ -64,7 +64,7 @@ export default async function Settings() {
 
         <section className={`${card} p-6`}>
           <h2 className="m-0 mb-4 text-[15px] font-semibold text-ink">{t.workspaceTitle}</h2>
-          <WorkspaceForm t={t} name={workspace.name} billingMode={workspace.billing_mode} />
+          <WorkspaceForm t={t} name={workspace.name} billingMode={workspace.billing_mode} aggregateOptOut={workspace.aggregate_opt_out} />
           <p className="m-0 mt-5 border-t border-line pt-4 text-xs text-ink-faint">
             {t.profileEmail} <span className="text-ink">{user.email}</span>
           </p>

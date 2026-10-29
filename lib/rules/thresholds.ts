@@ -79,5 +79,33 @@ export const OUTLIER = {
   minSessionCostUsd: 1,
 };
 
+// 6. Learned routing — personalized from the account's own history (addendum §2)
+export const LEARNED = {
+  /** History the account's own patterns are learned from. */
+  lookbackDays: 28,
+  /** Need at least this many of the account's own sessions of the same shape on a cheaper model… */
+  minProofSessions: 5,
+  /** …and at least this many top-tier sessions of that shape in the last LOOKBACK_DAYS. */
+  minSessions: 3,
+  /** Compare tool success rates only with at least this many tool calls on each side… */
+  minToolCalls: 10,
+  /** …and accept the cheaper model only if its rate is at most this much lower. */
+  maxSuccessDrop: 0.05,
+  /** Session shape buckets: request count and total output tokens (upper bounds, exclusive). */
+  requestBuckets: [6, 21, 61],
+  outputBuckets: [2_000, 10_000, 50_000],
+  /** Ignore when the estimated weekly saving is below this (USD). */
+  minWeeklySavingsUsd: 1,
+};
+
+// Per-account tuning from feedback: a rule whose findings keep being dismissed
+// (and never applied) gets its USD floor multiplied, so it speaks up less.
+export const TUNING = {
+  /** Feedback window. */
+  lookbackDays: 28,
+  /** Dismissals (with no applied fix) that double the floor; twice this quadruples it. */
+  dismissalsToRaise: 3,
+};
+
 /** Re-run rules for a workspace when the last run is older than this. */
 export const RERUN_AFTER_MINUTES = 60;
