@@ -39,6 +39,16 @@ The product spec and prototypes live outside the repo, in `OneDrive/Documents/To
   - as-is = month-to-date + trailing 7×24h rate × days left;
   - if-fixed subtracts open findings' weekly savings within the budget's scope.
 - **Apply fix** (`lib/apply.ts`): snippet + verify. Logged in `applied_actions`, marked applied only when telemetry shows the change, and reversible.
+- **Billing** (Stripe, addendum `tokup-spec-stripe-integration.md`). **Test mode only** until launch (`sk_test_`); live keys need the micro-entreprise registration and an accountant-confirmed VAT status first.
+  - Checkout + Customer Portal, no custom payment UI. `scripts/stripe-setup.mjs` (idempotent) creates products, prices (lookup keys `individual_monthly`, `individual_annual`, `team_annual_seat`), the portal configuration and the webhook endpoint.
+  - `app/api/stripe/webhook`: signature-verified, idempotent (`stripe_events`), and re-reads the subscription from Stripe on every event (order-safe). `billingFromSubscription` (`lib/billing.ts`) is the single mapping onto `workspaces.plan` and related columns.
+  - Gates read the workspace row only, never Stripe: `entitled(ws, "model_routing")` (individual/team while active, trialing or past_due).
+  - Decided 2026-10-30:
+    - free = everything except model routing;
+    - Team is built but not purchasable in the app until member invites exist;
+    - no coupons (the startup banner was removed);
+    - Stripe Tax is built but off (`STRIPE_TAX_ENABLED`).
+  - Pricing → `/subscribe?plan=…` → (sign-up, cookie, middleware) → Settings Billing card. Checkout always starts from an explicit click.
 - **Auth**: passwordless email (`/sign-up` creates accounts, `/sign-in` never does) plus Google, gated by `AUTH_GOOGLE_ENABLED=1`.
   - Email links use `token_hash` (custom templates) and work on any device.
   - One workspace per admin (`ensure_workspace()`).
@@ -65,5 +75,6 @@ The product spec and prototypes live outside the repo, in `OneDrive/Documents/To
   - mono font only for data and the logo.
 - Charts: one measure per chart, single-series spend in neutral ink; identity comes from labels, never color alone.
 - **Ingest path, raw bodies:** nothing may read, log, forward or store a raw request body on `/api/ingest`. Middleware must never match it (see `middleware.ts`). Add no log drain, APM or error tracker that captures request bodies. If error tracking is ever added, drop request data for `/api/ingest` (e.g. Sentry `beforeSend`). New attributes must be added to the allowlist in `lib/ingest/otlp.ts` deliberately.
+- **Workspace columns:** members may only UPDATE `name`, `billing_mode` and `aggregate_opt_out` (column grants, migration `…000004`). Billing and system columns are written only with the service role. A new user-editable column must be granted explicitly; never grant `plan` or the billing fields.
 - Secrets never appear in chat or commits. Pipe `.env.local` values to Vercel; never print them.
 - Test with temporary `@tokup-test.invalid` users and delete them afterwards. Don't send real emails to fake addresses (bounces hurt Resend's sending reputation).

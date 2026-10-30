@@ -6,12 +6,15 @@ import { dateTime } from "@/lib/format";
 import { app } from "@/lib/i18n/app";
 import { getLang } from "@/lib/i18n/lang";
 import { serviceClient } from "@/lib/supabase/service";
+import { isTestMode } from "@/lib/stripe";
 import { currentWorkspace } from "@/lib/workspace";
+import { BillingCard, type BillingState } from "./billing-card";
 import { ConnectClaudeCode } from "./connect-claude-code";
 import { DeleteAccount } from "./delete-account";
 import { WorkspaceForm } from "./workspace-form";
 
-export default async function Settings() {
+export default async function Settings({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
+  const sp = await searchParams;
   const lang = await getLang();
   const t = app[lang];
   const { supabase: db, user, workspace } = await currentWorkspace();
@@ -19,7 +22,7 @@ export default async function Settings() {
   const h = await headers();
   const endpoint = `${h.get("x-forwarded-proto") ?? "https"}://${h.get("host")}/api/ingest/otlp`;
 
-  const [connection, tools, tokens] = await Promise.all([
+  const [connection, tools, tokens, billing] = await Promise.all([
     readConnection(db, workspace.id),
     db.from("integrations").select("kind, last_event_at").eq("workspace_id", workspace.id),
     // ingest_tokens isn't readable by clients; the workspace id above comes from
@@ -30,7 +33,14 @@ export default async function Settings() {
       .eq("workspace_id", workspace.id)
       .is("revoked_at", null)
       .order("created_at"),
+    db
+      .from("workspaces")
+      .select("plan, billing_interval, seats, subscription_status, current_period_end, cancel_at_period_end, payment_failed_at")
+      .eq("id", workspace.id)
+      .single(),
   ]);
+  const preselect = sp.subscribe === "individual_monthly" || sp.subscribe === "individual_annual" ? sp.subscribe : null;
+  const result = sp.billing === "success" || sp.billing === "canceled" ? sp.billing : null;
   const connected = connection?.status === "connected";
   const lastEventOf = (kind: string) => tools.data?.find((i) => i.kind === kind)?.last_event_at ?? null;
   const toolStatus = [
@@ -75,6 +85,10 @@ export default async function Settings() {
             />
           </div>
         </section>
+
+        {billing.data && (
+          <BillingCard t={t} lang={lang} b={billing.data as BillingState} testMode={isTestMode()} preselect={preselect} result={result} />
+        )}
 
         <section className={`${card} p-6`}>
           <h2 className="m-0 mb-4 text-[15px] font-semibold text-ink">{t.workspaceTitle}</h2>

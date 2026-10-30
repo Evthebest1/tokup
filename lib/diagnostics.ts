@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { routeModelVerified, type RouteModelPayload } from "@/lib/apply";
+import { entitled } from "@/lib/billing";
 import type { CatalogEntry } from "@/lib/catalog";
 import { loadCatalog } from "@/lib/ingest/store";
 import { runRules } from "@/lib/rules";
@@ -21,7 +22,7 @@ export async function runDiagnostics(ws: string, now = new Date()) {
   const histFrom = new Date(now.getTime() - LEARNED.lookbackDays * 86_400_000);
   const dailyFrom = new Date(from.getTime() - (CACHE_SPIKE.baselineDays + 1) * 86_400_000);
 
-  const [catalog, reqRows, sessRows, toolRows, feedback, daily] = await Promise.all([
+  const [catalog, reqRows, sessRows, toolRows, feedback, daily, billing] = await Promise.all([
     loadCatalog(),
     pageAll((a, b) =>
       db.from("api_requests")
@@ -39,6 +40,7 @@ export async function runDiagnostics(ws: string, now = new Date()) {
         .gte("updated_at", new Date(now.getTime() - TUNING.lookbackDays * 86_400_000).toISOString()).order("id").range(a, b),
     ),
     db.rpc("usage_daily", { ws, p_from: dailyFrom.toISOString(), p_to: now.toISOString() }),
+    db.from("workspaces").select("plan, subscription_status").eq("id", ws).single(),
   ]);
   if (daily.error) throw new Error(`usage_daily: ${daily.error.message}`);
 
@@ -48,6 +50,8 @@ export async function runDiagnostics(ws: string, now = new Date()) {
   const byDay = new Map<string, number>();
   for (const r of daily.data ?? []) byDay.set(r.day, (byDay.get(r.day) ?? 0) + Number(r.cost_usd));
 
+  // Model routing is an Individual/Team feature (decision 2026-10-30).
+  const routing = entitled(billing.data, "model_routing");
   const findings = runRules({
     now,
     sessions,
@@ -55,7 +59,7 @@ export async function runDiagnostics(ws: string, now = new Date()) {
     catalog: catalog as CatalogEntry[],
     history,
     tuning: tuningFrom(feedback),
-  });
+  }).filter((f) => routing || f.ruleId !== "model_routing");
 
   if (findings.length) {
     // Read before the upsert overwrites params: which dismissed general-guidance

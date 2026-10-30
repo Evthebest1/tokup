@@ -56,7 +56,7 @@ export async function checkBudgetAlerts(ws: string, now = new Date()) {
   return sent;
 }
 
-async function adminEmails(ws: string) {
+export async function adminEmails(ws: string) {
   const admin = serviceClient();
   const { data } = await admin.from("members").select("user_id").eq("workspace_id", ws);
   const users = await Promise.all((data ?? []).map((m) => admin.auth.admin.getUserById(m.user_id)));

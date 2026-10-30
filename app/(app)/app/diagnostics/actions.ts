@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { routeModelPayload } from "@/lib/apply";
+import { entitled } from "@/lib/billing";
 import { currentWorkspace } from "@/lib/workspace";
 
 // Every action resolves the workspace from the caller's session; RLS limits
@@ -22,6 +23,8 @@ export async function dismissFinding(id: string) {
 // exactly what) and stays "pending" until telemetry verifies it.
 export async function applyFix(id: string) {
   const { supabase, user, workspace } = await currentWorkspace();
+  const { data: billing } = await supabase.from("workspaces").select("plan, subscription_status").eq("id", workspace.id).single();
+  if (!entitled(billing, "model_routing")) return; // model routing (the only applicable fix) is a paid feature
   const { data: f } = await supabase
     .from("findings")
     .select("id, rule_id, params, fix_kind, status")

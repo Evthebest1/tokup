@@ -16,7 +16,7 @@ export const currentWorkspace = cache(async () => {
   if (error) throw new Error(`ensure_workspace failed: ${error.message}`);
   const { data: workspace, error: wsError } = await supabase
     .from("workspaces")
-    .select("id, name, billing_mode, diagnostics_ran_at, aggregate_opt_out")
+    .select("id, name, billing_mode, diagnostics_ran_at, aggregate_opt_out, plan, subscription_status, payment_failed_at")
     .eq("id", id)
     .single();
   if (wsError) throw new Error(`workspace lookup failed: ${wsError.message}`);

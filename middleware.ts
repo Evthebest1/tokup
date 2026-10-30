@@ -28,6 +28,18 @@ export async function middleware(req: NextRequest) {
     return NextResponse.redirect(url);
   };
   if (!user && path.startsWith("/app")) return goTo("/sign-in");
+  // A plan picked on the pricing page before signing in (see app/subscribe):
+  // forward once to the Billing card with it pre-selected.
+  const plan = req.cookies.get("tokup_subscribe")?.value;
+  if (user && plan && path.startsWith("/app")) {
+    const url = req.nextUrl.clone();
+    url.pathname = "/app/settings";
+    url.search = `?subscribe=${encodeURIComponent(plan)}`;
+    url.hash = "billing";
+    const redirect = NextResponse.redirect(url);
+    redirect.cookies.delete("tokup_subscribe");
+    return redirect;
+  }
   if (user && (path === "/sign-in" || path === "/sign-up")) return goTo("/app");
   return res;
 }

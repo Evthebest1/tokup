@@ -29,11 +29,21 @@ export default function TermsPage() {
         you apply yourself. Tokup never changes your Claude Code or Codex configuration on its own.
       </p>
 
-      <h2 className={h2}>3. Beta and pricing</h2>
+      <h2 className={h2}>3. Plans, billing and cancellation</h2>
       <p className={p}>
-        Tokup is currently in beta and free to use. Before introducing paid plans, we will give you at least 30
-        days&apos; notice by email. Nobody will be charged without explicitly opting in to a paid plan.
+        Tokup has a free plan and paid plans. The free plan includes the dashboard, usage, budgets, forecasts and the
+        general diagnostic rules. The Individual plan adds model routing (recommendations to move work to a cheaper
+        model, learned from your own usage, with one-click apply). Prices are shown on our website and in the app before
+        you subscribe. Nobody is charged without explicitly subscribing.
       </p>
+      <ul className={ul}>
+        <li>Payments are processed by Stripe. Tokup never receives or stores your card details.</li>
+        <li>Subscriptions renew automatically at the end of each billing period (monthly or yearly) until cancelled.</li>
+        <li>You can cancel at any time from &quot;Manage billing&quot; in Settings. Your plan stays active until the end of the period already paid for; we don&apos;t refund partial periods unless the law requires it.</li>
+        <li>Changing between monthly and yearly billing takes effect through Stripe, which credits or charges the difference for the current period.</li>
+        <li>If a payment fails, Stripe retries it over the following days and your plan stays active meanwhile. If it still can&apos;t be collected, the subscription ends and your workspace returns to the free plan. Your data is kept.</li>
+        <li>We will give you at least 30 days&apos; notice by email before changing the price of a plan you&apos;re subscribed to.</li>
+      </ul>
 
       <h2 className={h2}>4. Accounts and security</h2>
       <ul className={ul}>

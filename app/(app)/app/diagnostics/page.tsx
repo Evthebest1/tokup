@@ -6,6 +6,7 @@ import { btnGhost, card } from "@/components/dashboard/ui";
 import { developerName, readCatalog, readDevelopers } from "@/lib/dashboard";
 import { ensureFreshDiagnostics } from "@/lib/diagnostics";
 import { routeModelPayload } from "@/lib/apply";
+import { entitled } from "@/lib/billing";
 import { readAppliedFixes, readOpenFindings, renderFinding } from "@/lib/findings";
 import { dateTime, usd } from "@/lib/format";
 import { app } from "@/lib/i18n/app";
@@ -30,11 +31,14 @@ export default async function Diagnostics({ searchParams }: { searchParams: Prom
     readAppliedFixes(db, workspace.id),
     readCatalog(db),
     readDevelopers(db, workspace.id),
-    db.from("workspaces").select("diagnostics_ran_at").eq("id", workspace.id).single(),
+    db.from("workspaces").select("diagnostics_ran_at, plan, subscription_status").eq("id", workspace.id).single(),
   ]);
+  // Model routing is part of Individual/Team; hide any created before a downgrade.
+  const routing = entitled(ranAt.data, "model_routing");
+  const visible = routing ? findings : findings.filter((f) => f.rule_id !== "model_routing" && f.rule_id !== "oversized_model");
   const devMap = new Map(devs.map((d) => [d.id, developerName(d.email, t.unknownDev)]));
   const devName = (id: string | null) => (id ? (devMap.get(id) ?? t.unknownDev) : t.unknownDev);
-  const shown = SEVERITIES.includes(severity as never) ? findings.filter((f) => f.severity === severity) : findings;
+  const shown = SEVERITIES.includes(severity as never) ? visible.filter((f) => f.severity === severity) : visible;
   const checkedAt = ranAt.data?.diagnostics_ran_at ? dateTime(ranAt.data.diagnostics_ran_at, lang) : null;
 
   // Model routing can be applied in two confidence states. Wherever Apply
@@ -102,7 +106,7 @@ export default async function Diagnostics({ searchParams }: { searchParams: Prom
           {([undefined, ...SEVERITIES] as const).map((s) => {
             const active = (severity ?? undefined) === s || (!SEVERITIES.includes(severity as never) && !s);
             const label = s ? { high: t.sevHigh, medium: t.sevMedium, low: t.sevLow }[s] : t.sevAll;
-            const count = s ? findings.filter((f) => f.severity === s).length : findings.length;
+            const count = s ? visible.filter((f) => f.severity === s).length : visible.length;
             return (
               <Link
                 key={s ?? "all"}
@@ -118,6 +122,12 @@ export default async function Diagnostics({ searchParams }: { searchParams: Prom
             );
           })}
         </nav>
+
+        {!routing && (
+          <p className="m-0 text-[13px] text-ink-muted">
+            {t.routingLocked} <Link href="/app/settings#billing" className="font-semibold text-ink hover:text-brand-green">{t.routingLockedCta}</Link>
+          </p>
+        )}
 
         {shown.length === 0 ? (
           <p className="m-0 text-sm text-ink-muted">

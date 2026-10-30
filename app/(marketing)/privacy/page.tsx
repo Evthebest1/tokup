@@ -21,6 +21,7 @@ export default function PrivacyPage() {
       <ul className={ul}>
         <li><strong>Account data:</strong> your email address (we use passwordless sign-in links, so we store no password), or, if you sign in with Google, the email address, name and profile picture Google shares with us.</li>
         <li><strong>Usage telemetry you send us:</strong> when you connect Claude Code or Codex CLI via OpenTelemetry, we store metadata about each request: the developer&apos;s email address (or an anonymous user ID if no email is sent), session ID, which tool it came from, project name, terminal type, model, token counts, cost, duration, and tool names with success/failure. <strong>We do not store prompts, code, commands, file contents or model responses.</strong> Any other field your tools send is discarded on receipt, before anything is stored or logged. Codex CLI always includes the commands it runs (and, for its JavaScript tool, the code) in its telemetry export, with no setting to turn that off: Tokup removes those fields as soon as a request arrives, while reading it, so they are never stored, logged or passed on.</li>
+        <li><strong>Billing:</strong> if you subscribe, your plan, billing interval, renewal date and payment status, and the Stripe identifiers that link your workspace to its Stripe customer and subscription. Your card details go directly to Stripe; Tokup never receives or stores them. Stripe keeps your billing details and invoices as required by tax and accounting law.</li>
         <li><strong>Contact form:</strong> your name, email address and message.</li>
         <li><strong>Technical data:</strong> server logs (IP address, browser user agent, timestamps) kept by our hosting provider for security and debugging.</li>
       </ul>
@@ -80,6 +81,7 @@ export default function PrivacyPage() {
         <li><strong>Supabase</strong>: database and authentication, hosted in Paris, France (EU).</li>
         <li><strong>Vercel</strong>: website hosting; functions run in Paris, France.</li>
         <li><strong>Resend</strong>: transactional email delivery.</li>
+        <li><strong>Stripe</strong>: payment processing, subscriptions and invoices, for paid plans only.</li>
         <li><strong>OVHcloud</strong>: domain and email inbox (France).</li>
         <li><strong>Google</strong>: optional sign-in.</li>
       </ul>

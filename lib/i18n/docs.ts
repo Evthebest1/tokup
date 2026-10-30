@@ -135,6 +135,15 @@ const en = {
       ],
     },
     {
+      id: "billing",
+      title: "Plans and billing",
+      blocks: [
+        { p: "The free plan includes the dashboard, usage, budgets, forecasts and the general diagnostic rules. **Individual** ($15/month, or $144/year) adds model routing: findings that move work to a cheaper model, learned from your own usage, with one-click Apply." },
+        { p: "Subscribe from Settings → Plan & billing. Payment happens on Stripe's secure checkout; Tokup never sees your card. Manage billing opens Stripe's portal, where you can update your card, see invoices, switch between monthly and yearly, or cancel. Cancelling keeps your plan until the end of the period you've paid for." },
+        { p: "If a renewal payment fails, Stripe retries it over the following days and your plan stays active, with a banner in Tokup. If it still fails, the workspace returns to the free plan; your data is kept." },
+      ],
+    },
+    {
       id: "account-data",
       title: "Account & data",
       blocks: [
@@ -252,6 +261,15 @@ const fr: typeof en = {
           ],
         },
         { p: "Un budget est dans les clous, à risque (la prévision dépasse le plafond) ou dépassé. Tokup envoie un e-mail aux administrateurs de l'espace de travail quand la dépense franchit le seuil d'alerte d'un budget ou que la prévision dépasse le budget." },
+      ],
+    },
+    {
+      id: "billing",
+      title: "Offres et facturation",
+      blocks: [
+        { p: "L'offre gratuite comprend le tableau de bord, l'usage, les budgets, les prévisions et les règles de diagnostic générales. **Individuel** (15 $/mois, ou 144 $/an) ajoute le routage de modèle : des constats qui déplacent le travail vers un modèle moins cher, appris de votre propre usage, avec application en un clic." },
+        { p: "Abonnez-vous depuis Paramètres → Offre et facturation. Le paiement se fait sur la page sécurisée de Stripe ; Tokup ne voit jamais votre carte. Gérer la facturation ouvre le portail Stripe, où vous pouvez mettre à jour votre carte, voir vos factures, passer du mensuel à l'annuel ou résilier. Une résiliation conserve votre offre jusqu'à la fin de la période payée." },
+        { p: "Si un paiement de renouvellement échoue, Stripe réessaie dans les jours suivants et votre offre reste active, avec une bannière dans Tokup. S'il échoue encore, l'espace de travail repasse à l'offre gratuite ; vos données sont conservées." },
       ],
     },
     {

@@ -450,13 +450,18 @@ function Pricing({ t }: P) {
               ) : (
                 <a href={tier.href} className={cn(btnOutline, "w-full")}>{tier.cta}</a>
               )}
+              {tier.primary && (
+                // Individual: straight to Stripe Checkout via sign-in (app/subscribe).
+                <p className="m-0 -mt-2 text-center text-[13px] text-ink-muted">
+                  <a href="/subscribe?plan=individual_monthly" className="font-semibold text-ink hover:text-brand-green">{t.subscribeMonthlyLink}</a>
+                  {" · "}
+                  <a href="/subscribe?plan=individual_annual" className="font-semibold text-ink hover:text-brand-green">{t.subscribeAnnualLink}</a>
+                </p>
+              )}
             </div>
           ))}
         </div>
-        <div className="mx-auto mt-7 max-w-[560px] rounded-md border border-dashed border-line px-5 py-3.5 text-center">
-          <span className="text-[13px] text-ink-muted">{t.startupBanner}</span>
-        </div>
-        <p className="m-0 mt-4 text-center text-[13px] text-ink-faint">
+        <p className="m-0 mt-7 text-center text-[13px] text-ink-faint">
           {t.entLine} <a href="#contact" className="font-semibold text-ink hover:text-brand-green">{t.talkToUs}</a>
         </p>
       </div>
