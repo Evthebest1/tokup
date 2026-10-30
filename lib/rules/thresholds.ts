@@ -78,7 +78,9 @@ export const OUTLIER = {
 };
 
 /** General-guidance target per tool: the mid tier, priced from the confirmed
- *  ModelCatalog. Never crosses tools. Codex: GPT-6.1 Sol is Sonnet's price tier. */
+ *  ModelCatalog. Never crosses tools. Decided (Evan, 2026-10-30): the unproven
+ *  state is a conservative, consistent one-tier step-down for both tools, so
+ *  Codex gets GPT-6.1 Sol (Sonnet's price tier), not the cheaper Terra. */
 export const ROUTING_TARGET = { claude_code: "claude-sonnet-5-5", codex: "gpt-6.1-sol" } as const;
 
 // 6. Model routing, proven state — learned from the account's own history (addendum §2)
