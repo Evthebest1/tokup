@@ -28,6 +28,19 @@ function snippet(endpoint: string, token: string) {
   );
 }
 
+// Codex reads [otel] from ~/.codex/config.toml and wants the full logs URL.
+// max_bytes = 0 keeps command output out of the export; Codex has no switch for
+// the commands themselves, which the ingestion endpoint drops on parse.
+function codexSnippet(endpoint: string, token: string) {
+  return `[otel]
+tool_result = { max_bytes = 0 }
+
+[otel.exporter.otlp-http]
+endpoint = "${endpoint}/v1/logs"
+protocol = "json"
+headers = { Authorization = "Bearer ${token}" }`;
+}
+
 export function ConnectClaudeCode({ t, endpoint, activeSince }: { t: AppCopy; endpoint: string; activeSince: string | null }) {
   const [token, setToken] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
@@ -73,6 +86,14 @@ export function ConnectClaudeCode({ t, endpoint, activeSince }: { t: AppCopy; en
         <p className="m-0 text-xs text-ink-faint">{t.setupStep1Admin}</p>
         <p className="m-0 text-[13px] text-ink">{t.setupStep2}</p>
         <p className="m-0 text-[13px] text-ink">{t.setupStep3}</p>
+      </div>
+
+      <div className="flex flex-col gap-2 border-t border-line pt-4">
+        <div className="text-sm font-semibold text-ink">{t.codexTitle}</div>
+        <p className="m-0 text-[13px] text-ink">{t.codexStep1}</p>
+        <CodeBlock code={codexSnippet(endpoint, token ?? TOKEN_PLACEHOLDER)} copy={t.copy} copied={t.copied} />
+        <p className="m-0 text-xs text-ink-faint">{t.codexNote}</p>
+        <p className="m-0 text-[13px] text-ink">{t.codexStep2}</p>
       </div>
     </div>
   );

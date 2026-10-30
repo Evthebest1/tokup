@@ -4,7 +4,7 @@ import { LegalPage, Mail, a, h2, h3, p, table, td, th, ul } from "@/components/m
 
 export const metadata: Metadata = { title: "Data Processing Addendum — Tokup" };
 
-const UPDATED = "29 October 2026"; // bump on every content change
+const UPDATED = "30 October 2026"; // bump on every content change
 
 const SUBPROCESSORS: [name: string, purpose: string, location: string][] = [
   ["Supabase", "Database and authentication", "Paris, France (EU, eu-west-3)"],
@@ -28,7 +28,7 @@ export default function DpaPage() {
 
       <h2 className={h2}>1. Subject matter, duration, nature and purpose</h2>
       <ul className={ul}>
-        <li><strong>Subject matter:</strong> processing of the Customer&apos;s Claude Code usage telemetry to provide the Tokup service.</li>
+        <li><strong>Subject matter:</strong> processing of the Customer&apos;s Claude Code and Codex CLI usage telemetry to provide the Tokup service.</li>
         <li><strong>Duration:</strong> for as long as the Customer&apos;s account exists, until deletion as described in section 4.</li>
         <li><strong>Nature:</strong> receiving, storing, aggregating, analysing and displaying telemetry; sending budget email alerts.</li>
         <li><strong>Purpose:</strong> showing the Customer usage and cost dashboards, diagnostics, budgets, forecasts and alerts.</li>
@@ -36,12 +36,13 @@ export default function DpaPage() {
 
       <h2 className={h2}>2. Data subjects and personal data</h2>
       <ul className={ul}>
-        <li><strong>Data subjects:</strong> the Customer&apos;s developers whose Claude Code usage is sent to Tokup, and the Customer&apos;s workspace admin.</li>
+        <li><strong>Data subjects:</strong> the Customer&apos;s developers whose Claude Code or Codex usage is sent to Tokup, and the Customer&apos;s workspace admin.</li>
         <li>
           <strong>Personal data:</strong> developer email address (or an anonymous user ID if no email is sent), session
-          ID, project name, terminal type, model, token counts, cost, duration, and tool names with success/failure.
-          Tokup does not store prompts, code, file contents or model responses, and discards any other fields on
-          receipt. See the <Link className={a} href="/privacy">Privacy Policy</Link>.
+          ID, tool, project name, terminal type, model, token counts, cost, duration, and tool names with
+          success/failure. Tokup does not store prompts, code, commands, file contents or model responses, and
+          discards any other fields on receipt, before anything is stored or logged. Codex CLI always includes the commands it runs (and, for its JavaScript tool, the code) in its telemetry export, with no setting to turn that off: Tokup removes those fields as soon as a request arrives, while reading it, so they are never stored, logged or passed on. See
+          the <Link className={a} href="/privacy">Privacy Policy</Link>.
         </li>
         <li><strong>Special categories:</strong> none are intended or required. The Customer must not send them.</li>
       </ul>
@@ -92,7 +93,7 @@ export default function DpaPage() {
       <h2 className={h2}>7. Customer obligations</h2>
       <p className={p}>
         The Customer is responsible for having a lawful basis for the processing and for informing its developers that
-        their Claude Code usage telemetry is collected and sent to Tokup.
+        their Claude Code or Codex usage telemetry is collected and sent to Tokup.
       </p>
 
       <h2 className={h2}>Annex 1: Sub-processors</h2>

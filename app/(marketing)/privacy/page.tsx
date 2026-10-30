@@ -4,7 +4,7 @@ import { LegalPage, Mail, a, h2, h3, p, ul } from "@/components/marketing/legal"
 
 export const metadata: Metadata = { title: "Privacy Policy — Tokup" };
 
-const UPDATED = "29 October 2026"; // bump on every content change
+const UPDATED = "30 October 2026"; // bump on every content change
 
 export default function PrivacyPage() {
   return (
@@ -20,7 +20,7 @@ export default function PrivacyPage() {
       <h2 className={h2}>1. Data we collect</h2>
       <ul className={ul}>
         <li><strong>Account data:</strong> your email address (we use passwordless sign-in links, so we store no password), or, if you sign in with Google, the email address, name and profile picture Google shares with us.</li>
-        <li><strong>Usage telemetry you send us:</strong> when you connect Claude Code via OpenTelemetry, we store metadata about each request: the developer&apos;s email address (or an anonymous user ID if no email is sent), session ID, project name, terminal type, model, token counts, cost, duration, and tool names with success/failure. <strong>We do not store prompts, code, file contents or model responses.</strong> If your Claude Code configuration sends any other fields, we discard them on receipt.</li>
+        <li><strong>Usage telemetry you send us:</strong> when you connect Claude Code or Codex CLI via OpenTelemetry, we store metadata about each request: the developer&apos;s email address (or an anonymous user ID if no email is sent), session ID, which tool it came from, project name, terminal type, model, token counts, cost, duration, and tool names with success/failure. <strong>We do not store prompts, code, commands, file contents or model responses.</strong> Any other field your tools send is discarded on receipt, before anything is stored or logged. Codex CLI always includes the commands it runs (and, for its JavaScript tool, the code) in its telemetry export, with no setting to turn that off: Tokup removes those fields as soon as a request arrives, while reading it, so they are never stored, logged or passed on.</li>
         <li><strong>Contact form:</strong> your name, email address and message.</li>
         <li><strong>Technical data:</strong> server logs (IP address, browser user agent, timestamps) kept by our hosting provider for security and debugging.</li>
       </ul>
@@ -56,7 +56,7 @@ export default function PrivacyPage() {
 
       <h2 className={h2}>3. Team telemetry</h2>
       <p className={p}>
-        When a workspace admin connects their team&apos;s Claude Code usage, the organisation that admin represents is
+        When a workspace admin connects their team&apos;s Claude Code or Codex usage, the organisation that admin represents is
         the controller of its developers&apos; telemetry, and Tokup processes it on that organisation&apos;s behalf and
         only on its instructions, except for producing the anonymized statistics described in section 2, which Tokup
         does as its own controller and which the admin can switch off. Developers whose usage is tracked should contact their organisation first to exercise

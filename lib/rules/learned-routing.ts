@@ -21,6 +21,8 @@ export function learnedRouting(ctx: RuleContext, skipProjects: Set<string>): Fin
   type Group = { top: Sess[]; cheap: Map<string, Sess[]> };
   const groups = new Map<string, Group>();
   for (const s of ctx.history ?? []) {
+    // Claude Code only for now (Codex addendum §4): the fix is Claude Code's /model.
+    if ((s.tool ?? "claude_code") !== "claude_code") continue;
     if (!s.primaryModel || s.reqs.length === 0) continue;
     const e = findEntry(ctx.catalog, s.primaryModel, new Date(s.reqs[0].ts));
     if (!e) continue;

@@ -18,6 +18,15 @@ export const SETUP_SNIPPET = JSON.stringify(
   2,
 );
 
+// Mirrors codexSnippet() in the same settings component — keep in sync.
+export const CODEX_SNIPPET = `[otel]
+tool_result = { max_bytes = 0 }
+
+[otel.exporter.otlp-http]
+endpoint = "https://tokup.dev/api/ingest/otlp/v1/logs"
+protocol = "json"
+headers = { Authorization = "Bearer <your-ingestion-token>" }`;
+
 export type DocBlock = { p: string } | { ul: string[] } | { code: string } | { h3: string };
 export type DocSection = { id: string; title: string; blocks: DocBlock[] };
 
@@ -34,7 +43,7 @@ const en = {
       title: "What Tokup does",
       blocks: [
         { p: "Tokup shows where your Claude Code tokens and dollars go (or your team's) — by developer, project, session and model. It diagnoses wasteful patterns, estimates what fixing them saves, and forecasts month-end spend against your budgets." },
-        { p: "It reads Claude Code's built-in OpenTelemetry export: token counts and costs per request. Never your prompts or code." },
+        { p: "It reads the OpenTelemetry export built into Claude Code and Codex CLI: token counts and costs per request. Never your prompts or code." },
       ],
     },
     {
@@ -61,19 +70,30 @@ const en = {
       ],
     },
     {
+      id: "codex",
+      title: "Connect Codex CLI",
+      blocks: [
+        { p: "Codex uses the same ingestion token. Add this to `~/.codex/config.toml` on each machine, replacing any existing `[otel]` section:" },
+        { code: CODEX_SNIPPET },
+        { p: "Start a new Codex session; usage shows up within seconds. This covers interactive sessions, `codex exec` and the Codex app. Sessions show as untagged, since Codex can't tag projects yet." },
+        { p: "Codex always includes the commands it runs (and, for its JavaScript tool, the code) in its export, and offers no setting to turn that off. Tokup drops those fields the moment a request arrives, while parsing it: they are never stored, logged or forwarded. `max_bytes = 0` stops Codex sending command output at all." },
+        { p: "Codex reports no cost, so Tokup prices its usage from OpenAI's published API prices. On a ChatGPT plan, that's an API-equivalent figure, not what you're billed." },
+      ],
+    },
+    {
       id: "data",
       title: "What data is sent and stored",
       blocks: [
-        { p: "Metrics export is off (`OTEL_METRICS_EXPORTER=none`); Tokup reads only Claude Code's per-request log events. For each request it stores:" },
+        { p: "Tokup reads only per-request log events (Claude Code's metrics export stays off). For each request it stores:" },
         {
           ul: [
             "The developer's email address, or an anonymous user ID if no email is sent",
-            "Session ID, project name and terminal type",
+            "Session ID, tool (Claude Code or Codex), project name and terminal type",
             "Model, token counts (input, output, cache reads and writes), cost and duration",
             "Tool names, with success or failure",
           ],
         },
-        { p: "Tokup does not store prompts, code, file contents or model responses. Any other fields your configuration sends are discarded on receipt. Ingestion tokens are stored only as hashes. Details in the [Privacy Policy](/privacy)." },
+        { p: "Tokup does not store prompts, code, commands, file contents or model responses. Every other field is discarded on receipt, before anything is stored or logged, including the commands Codex always sends. Ingestion tokens are stored only as hashes. Details in the [Privacy Policy](/privacy)." },
         { p: "Tokup may also combine usage metadata from many accounts, with every workspace, developer, project and session identifier removed, to improve its rules and models and publish aggregate benchmarks. To leave your workspace out, tick “Exclude this workspace's usage” in Settings." },
       ],
     },
@@ -142,7 +162,7 @@ const fr: typeof en = {
       title: "Ce que fait Tokup",
       blocks: [
         { p: "Tokup montre où partent vos tokens et dollars Claude Code (ou ceux de votre équipe) — par développeur, projet, session et modèle. Il détecte les usages coûteux, estime ce que leur correction fait économiser et prévoit la dépense de fin de mois face à vos budgets." },
-        { p: "Il lit l'export OpenTelemetry intégré de Claude Code : nombre de tokens et coût par requête. Jamais vos prompts ni votre code." },
+        { p: "Il lit l'export OpenTelemetry intégré à Claude Code et Codex CLI : nombre de tokens et coût par requête. Jamais vos prompts ni votre code." },
       ],
     },
     {
@@ -169,19 +189,30 @@ const fr: typeof en = {
       ],
     },
     {
+      id: "codex",
+      title: "Connecter Codex CLI",
+      blocks: [
+        { p: "Codex utilise le même token d'ingestion. Ajoutez ceci à `~/.codex/config.toml` sur chaque machine, en remplaçant toute section `[otel]` existante :" },
+        { code: CODEX_SNIPPET },
+        { p: "Lancez une nouvelle session Codex ; l'usage apparaît en quelques secondes. Cela couvre les sessions interactives, `codex exec` et l'application Codex. Les sessions apparaissent sans projet, car Codex ne permet pas encore d'en identifier." },
+        { p: "Codex inclut toujours dans son export les commandes qu'il exécute (et, pour son outil JavaScript, le code), sans réglage pour le désactiver. Tokup supprime ces champs dès qu'une requête arrive, pendant sa lecture : ils ne sont jamais stockés, journalisés ni transmis. `max_bytes = 0` empêche Codex d'envoyer la sortie des commandes." },
+        { p: "Codex ne fournit pas de coût : Tokup chiffre son usage à partir des prix API publiés par OpenAI. Avec un forfait ChatGPT, c'est un équivalent API, pas ce qui vous est facturé." },
+      ],
+    },
+    {
       id: "data",
       title: "Données envoyées et conservées",
       blocks: [
-        { p: "L'export des métriques est désactivé (`OTEL_METRICS_EXPORTER=none`) ; Tokup ne lit que les événements de log par requête de Claude Code. Pour chaque requête, il conserve :" },
+        { p: "Tokup ne lit que les événements de log par requête (l'export des métriques de Claude Code reste désactivé). Pour chaque requête, il conserve :" },
         {
           ul: [
             "L'adresse e-mail du développeur, ou un identifiant anonyme si aucun e-mail n'est envoyé",
-            "L'identifiant de session, le nom du projet et le type de terminal",
+            "L'identifiant de session, l'outil (Claude Code ou Codex), le nom du projet et le type de terminal",
             "Le modèle, le nombre de tokens (entrée, sortie, lectures et écritures de cache), le coût et la durée",
             "Le nom des outils utilisés, avec succès ou échec",
           ],
         },
-        { p: "Tokup ne conserve ni prompts, ni code, ni contenu de fichiers, ni réponses du modèle. Tout autre champ envoyé par votre configuration est supprimé à la réception. Les tokens d'ingestion ne sont conservés que sous forme de hachage. Détails dans la [Politique de confidentialité](/privacy)." },
+        { p: "Tokup ne conserve ni prompts, ni code, ni commandes, ni contenu de fichiers, ni réponses du modèle. Tout autre champ est supprimé à la réception, avant tout stockage ou journalisation, y compris les commandes que Codex envoie toujours. Les tokens d'ingestion ne sont conservés que sous forme de hachage. Détails dans la [Politique de confidentialité](/privacy)." },
         { p: "Tokup peut aussi combiner les métadonnées d'usage de nombreux comptes, après suppression de tout identifiant d'espace de travail, de développeur, de projet et de session, pour améliorer ses règles et ses modèles et publier des benchmarks agrégés. Pour en exclure votre espace de travail, cochez « Exclure l'usage de cet espace de travail » dans Paramètres." },
       ],
     },

@@ -8,6 +8,8 @@ import { floorUsd, isoWeek, round2, type Finding, type RuleContext } from "./typ
 export function oversizedModel(ctx: RuleContext): Finding[] {
   const groups = new Map<string, { sessions: number; actual: number; repriced: number; model: string }>();
   for (const s of ctx.sessions) {
+    // Claude Code only: the suggestion and the apply snippet are Claude settings.
+    if ((s.tool ?? "claude_code") !== "claude_code") continue;
     if (!s.primaryModel || s.reqs.length >= OVERSIZED.maxRequests) continue;
     const at = new Date(s.reqs[0]?.ts ?? ctx.now.getTime());
     const current = findEntry(ctx.catalog, s.primaryModel, at);

@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
-import { parseLogs, type OtlpLogsPayload } from "@/lib/ingest/otlp";
+import { parseLogs, parseOtlpJson, type OtlpLogsPayload } from "@/lib/ingest/otlp";
+import { readFileSync } from "node:fs";
 import fixture from "./fixtures/otlp-logs.json";
 
 // Fixture: a real Claude Code 2.1.287 export (one prompt, one Bash call), redacted.
@@ -65,4 +66,52 @@ test("identity falls back to enduser.id, then anonymous user.id; junk is skipped
   ]);
   expect(sessions[1].firstTs).toBe("2026-10-26T13:44:16.248Z");
   expect(requests).toHaveLength(0);
+});
+
+// Fixture: a real Codex 0.165 `codex exec` export (captured 2026-10-30), redacted,
+// with marker strings planted in the fields Tokup must never keep.
+const codexRaw = readFileSync(new URL("./fixtures/codex-otlp-logs.json", import.meta.url), "utf8");
+
+test("drops tool arguments, tool output, prompts and log bodies while parsing", () => {
+  expect(codexRaw).toContain("FIXTURE_SECRET");
+  const parsed = parseOtlpJson(codexRaw);
+  expect(JSON.stringify(parsed)).not.toContain("FIXTURE_SECRET");
+  const keys = new Set(
+    parsed.resourceLogs!.flatMap((rl) => [
+      ...(rl.resource?.attributes ?? []),
+      ...rl.scopeLogs!.flatMap((sl) => sl.logRecords!.flatMap((r) => r.attributes ?? [])),
+    ]).map((kv) => kv.key),
+  );
+  for (const k of ["arguments", "output", "prompt", "user.account_id", "host.name"]) expect(keys.has(k)).toBe(false);
+});
+
+test("parses a real Codex export: one session, per-response tokens with cached split out", () => {
+  const { sessions, requests, tools } = parseLogs(parseOtlpJson(codexRaw));
+  expect(sessions).toEqual([
+    expect.objectContaining({ id: "01a18c60-81c2-70c3-9a2d-8eedc1cbe2c6", tool: "codex", identity: "dev@example.com", project: null }),
+  ]);
+  // Two real responses plus Codex's 2-token warm-up.
+  expect(requests).toHaveLength(3);
+  expect(requests[1]).toEqual({
+    id: "codex:01a18c60-81c2-70c3-9a2d-8eedc1cbe2c6:2026-10-30T10:35:00.642Z",
+    sessionId: "01a18c60-81c2-70c3-9a2d-8eedc1cbe2c6",
+    ts: "2026-10-30T10:35:00.642Z",
+    model: "gpt-6-luna",
+    speed: null,
+    input: 15_231 - 12_160,
+    output: 45,
+    cacheRead: 12_160,
+    cacheCreation: 0,
+    vendorCostUsd: null,
+    durationMs: null,
+  });
+  const sid = "01a18c60-81c2-70c3-9a2d-8eedc1cbe2c6";
+  expect(tools).toEqual([
+    { sessionId: sid, ts: "2026-10-30T10:35:02.250Z", toolName: "exec_command", success: true },
+    { sessionId: sid, ts: "2026-10-30T10:35:02.331Z", toolName: "exec", success: true },
+  ]);
+});
+
+test("Claude Code exports still parse through the allowlist unchanged", () => {
+  expect(parseLogs(parseOtlpJson(JSON.stringify(fixture)))).toEqual(parseLogs(fixture as OtlpLogsPayload));
 });

@@ -4,6 +4,7 @@
 export type CatalogEntry = {
   model_id: string;
   effective_from: string; // YYYY-MM-DD
+  provider: string; // "anthropic" | "openai"
   display_name: string;
   tier: "top" | "mid" | "small";
   price_input: number; // USD per million tokens
@@ -11,9 +12,10 @@ export type CatalogEntry = {
   price_cache_read: number;
   price_cache_write_5m: number;
   price_cache_write_1h: number;
-  context_window: number;
+  context_window: number | null; // null = not published
   long_context_threshold: number | null;
   long_context_multiplier: number | null;
+  long_context_output_multiplier: number | null; // OpenAI: output rises less than input
   fast_multiplier: number | null;
   status: "pending" | "confirmed";
 };
@@ -54,18 +56,15 @@ export type CacheTtl = "5m" | "1h";
 
 export function costOf(t: TokenUsage, e: CatalogEntry, speed?: string | null, cacheTtl: CacheTtl = "1h"): number {
   const promptTokens = t.input + t.cacheRead + t.cacheCreation;
-  let mult = 1;
-  if (e.long_context_threshold != null && e.long_context_multiplier != null && promptTokens > e.long_context_threshold) {
-    mult *= e.long_context_multiplier;
-  }
-  if (speed === "fast" && e.fast_multiplier != null) mult *= e.fast_multiplier;
-  const usd =
-    (t.input * e.price_input +
-      t.output * e.price_output +
-      t.cacheRead * e.price_cache_read +
-      t.cacheCreation * (cacheTtl === "1h" ? e.price_cache_write_1h : e.price_cache_write_5m)) /
-    1_000_000;
-  return usd * mult;
+  const long = e.long_context_threshold != null && e.long_context_multiplier != null && promptTokens > e.long_context_threshold;
+  const fast = speed === "fast" && e.fast_multiplier != null ? e.fast_multiplier : 1;
+  const mult = (long ? e.long_context_multiplier! : 1) * fast;
+  const outMult = (long ? (e.long_context_output_multiplier ?? e.long_context_multiplier!) : 1) * fast;
+  const prompt =
+    t.input * e.price_input +
+    t.cacheRead * e.price_cache_read +
+    t.cacheCreation * (cacheTtl === "1h" ? e.price_cache_write_1h : e.price_cache_write_5m);
+  return (prompt * mult + t.output * e.price_output * outMult) / 1_000_000;
 }
 
 // Telemetry doesn't say which cache TTL a write used. Claude Code's own
@@ -78,6 +77,8 @@ export function priceRequest(
   speed: string | null | undefined,
   vendorCostUsd: number | null | undefined,
 ): number {
+  // OpenAI reports no cost; its default cache retention is the short (30m) one.
+  if (e.provider === "openai") return costOf(t, e, speed, "5m");
   const oneHour = costOf(t, e, speed, "1h");
   if (vendorCostUsd == null || t.cacheCreation === 0) return oneHour;
   const fiveMin = costOf(t, e, speed, "5m");

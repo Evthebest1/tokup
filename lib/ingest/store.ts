@@ -44,6 +44,8 @@ export async function loadCatalog(): Promise<CatalogEntry[]> {
     price_cache_write_5m: Number(r.price_cache_write_5m),
     price_cache_write_1h: Number(r.price_cache_write_1h),
     long_context_multiplier: n(r.long_context_multiplier),
+    long_context_output_multiplier: n(r.long_context_output_multiplier),
+    context_window: n(r.context_window),
     fast_multiplier: n(r.fast_multiplier),
   })) as CatalogEntry[];
   catalogCache = { entries, at: Date.now() };

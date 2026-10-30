@@ -4,7 +4,7 @@ import { LegalPage, Mail, a, h2, p, ul } from "@/components/marketing/legal";
 
 export const metadata: Metadata = { title: "Terms of Service — Tokup" };
 
-const UPDATED = "29 October 2026"; // bump on every content change
+const UPDATED = "30 October 2026"; // bump on every content change
 
 export default function TermsPage() {
   return (
@@ -23,10 +23,10 @@ export default function TermsPage() {
 
       <h2 className={h2}>2. The service</h2>
       <p className={p}>
-        Tokup is a hosted web application. A workspace admin connects Claude Code to Tokup&apos;s ingestion endpoint via
+        Tokup is a hosted web application. A workspace admin connects Claude Code or Codex CLI to Tokup&apos;s ingestion endpoint via
         OpenTelemetry. Tokup then shows usage and cost dashboards, diagnostics with suggested fixes, budgets, forecasts
         and budget email alerts. Some fixes can be &quot;applied&quot; in one click: this produces a settings snippet that
-        you apply yourself. Tokup never changes your Claude Code configuration on its own.
+        you apply yourself. Tokup never changes your Claude Code or Codex configuration on its own.
       </p>
 
       <h2 className={h2}>3. Beta and pricing</h2>
@@ -40,7 +40,7 @@ export default function TermsPage() {
         <li>You sign in with a passwordless email link or with Google. Keep access to your email or Google account secure.</li>
         <li>You are responsible for activity in your workspace, including keeping your ingestion token confidential.</li>
         <li>
-          If you connect your team&apos;s Claude Code usage, you confirm that you have the authority to do so for your
+          If you connect your team&apos;s Claude Code or Codex usage, you confirm that you have the authority to do so for your
           organisation, and that your organisation has informed its developers that their usage telemetry is collected.
         </li>
       </ul>

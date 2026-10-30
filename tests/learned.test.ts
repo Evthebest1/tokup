@@ -47,6 +47,9 @@ describe("learned_routing", () => {
     expect(learnedRouting(ctx(history().slice(2)), new Set())).toEqual([]);
     expect(learnedRouting(ctx(history()), new Set(["payments"]))).toEqual([]);
   });
+  test("ignores Codex sessions", () => {
+    expect(learnedRouting(ctx(history().map((s) => ({ ...s, tool: "codex" as const }))), new Set())).toEqual([]);
+  });
   test("a raised floor silences it", () => {
     expect(learnedRouting(ctx(history(), { learned_routing: 5 }), new Set())).toEqual([]);
   });

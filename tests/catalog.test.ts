@@ -2,6 +2,8 @@ import { describe, expect, test } from "vitest";
 import { costOf, findEntry, normalizeModelId, priceRequest, type CatalogEntry } from "@/lib/catalog";
 
 const base = {
+  provider: "anthropic",
+  long_context_output_multiplier: null,
   tier: "top",
   price_cache_write_1h: 0,
   context_window: 1_000_000,
@@ -35,6 +37,40 @@ const haiku55: CatalogEntry = {
   long_context_threshold: 100_000,
   long_context_multiplier: 5,
 };
+
+// gpt-6-luna as published 2026-10-30 (developers.openai.com/api/docs/pricing).
+const luna: CatalogEntry = {
+  ...base,
+  provider: "openai",
+  model_id: "gpt-6-luna",
+  effective_from: "2026-10-30",
+  display_name: "GPT-6 Luna",
+  tier: "small",
+  price_input: 0.1,
+  price_output: 0.5,
+  price_cache_read: 0.01,
+  price_cache_write_5m: 0.125,
+  price_cache_write_1h: 0.25,
+  long_context_threshold: 272_000,
+  long_context_multiplier: 2,
+  long_context_output_multiplier: 1.5,
+};
+
+describe("OpenAI pricing", () => {
+  test("a real Codex response (uncached input already split out) prices at the short-context rates", () => {
+    // Captured: input 15,231 incl. 12,160 cached, output 45.
+    const t = { input: 15_231 - 12_160, output: 45, cacheRead: 12_160, cacheCreation: 0 };
+    expect(priceRequest(t, luna, null, null)).toBeCloseTo((3_071 * 0.1 + 45 * 0.5 + 12_160 * 0.01) / 1e6, 12);
+  });
+  test("long context doubles input and cache but raises output only 1.5×", () => {
+    const t = { input: 300_000, output: 1_000, cacheRead: 0, cacheCreation: 0 };
+    expect(costOf(t, luna)).toBeCloseTo((300_000 * 0.1 * 2 + 1_000 * 0.5 * 1.5) / 1e6, 12);
+  });
+  test("cache writes use the 30-minute rate", () => {
+    const t = { input: 0, output: 0, cacheRead: 0, cacheCreation: 100_000 }; // under the 272K long-context threshold
+    expect(priceRequest(t, luna, null, null)).toBeCloseTo(0.0125, 12);
+  });
+});
 
 describe("costOf", () => {
   test("sums all four token types at catalog rates", () => {

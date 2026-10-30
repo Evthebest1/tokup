@@ -83,6 +83,10 @@ describe("cache_spike", () => {
 
 describe("oversized_model", () => {
   const simple = (id: string) => sess(id, [req(t0, { input: 200_000, output: 800, cost: 0.816 })]);
+  test("ignores Codex sessions (the fix is a Claude Code setting)", () => {
+    const codex = ["a", "b", "c"].map((id) => ({ ...simple(id), tool: "codex" as const }));
+    expect(oversizedModel(ctx(codex))).toEqual([]);
+  });
   test("fires per project when simple top-tier sessions recur, with repriced savings", () => {
     const [f] = oversizedModel(ctx([simple("a"), simple("b"), simple("c")]));
     expect(f).toMatchObject({ ruleId: "oversized_model", fixKind: "apply", subjectId: "payments", params: { sessions: 3, suggestedModel: "claude-sonnet-5-5" } });

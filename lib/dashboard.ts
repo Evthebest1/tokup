@@ -34,7 +34,7 @@ export type SessionRow = {
 // models: the raw telemetry ids for one catalog model (snapshots like
 // "…-20251001" included). Exact match — a prefix would let "claude-opus-5"
 // also catch "claude-opus-5-5".
-export type SessionFilters = { models?: string[]; developer?: string; project?: string };
+export type SessionFilters = { models?: string[]; developer?: string; project?: string; tool?: string };
 
 // ponytail: session_stats aggregates on read; fine at v1 volumes. Materialize
 // per-session totals at ingest if this page gets slow.
@@ -49,6 +49,7 @@ export async function readSessions(
   if (f.developer) q = q.eq("developer_id", f.developer);
   if (f.project) q = f.project === "__none" ? q.is("project", null) : q.eq("project", f.project);
   if (f.models) q = q.in("primary_model", f.models);
+  if (f.tool) q = q.eq("tool", f.tool);
   const { data, error } = await q.order(opts.orderBy, { ascending: false }).limit(opts.limit);
   if (error) throw new Error(`sessions: ${error.message}`);
   return (data ?? []).map((r) => ({ ...r, cost_usd: Number(r.cost_usd) })) as SessionRow[];
@@ -71,7 +72,9 @@ export async function readConnection(db: SupabaseClient, ws: string) {
     .from("integrations")
     .select("status, last_event_at")
     .eq("workspace_id", ws)
-    .eq("kind", "claude_code_otel")
+    .in("kind", ["claude_code_otel", "codex_otel"])
+    .order("last_event_at", { ascending: false, nullsFirst: false })
+    .limit(1)
     .maybeSingle();
   return data;
 }

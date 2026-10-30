@@ -17,6 +17,7 @@ export type Sess = {
   reqs: Req[]; // sorted by ts
   cost: number;
   primaryModel: string | null;
+  tool?: "claude_code" | "codex"; // absent = claude_code
   toolCalls?: number; // tool_result events, when loaded (learned rules only)
   toolFails?: number;
 };

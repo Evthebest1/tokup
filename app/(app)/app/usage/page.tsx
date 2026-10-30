@@ -47,6 +47,7 @@ export default async function Usage({ searchParams }: { searchParams: Promise<Re
       models: sp.model ? [...(rawIds.get(sp.model) ?? [sp.model])] : undefined,
       developer: sp.developer,
       project: sp.project,
+      tool: sp.tool === "claude_code" || sp.tool === "codex" ? sp.tool : undefined,
     },
   });
   const devName = new Map(devs.map((d) => [d.id, developerName(d.email, t.unknownDev)]));
@@ -61,6 +62,14 @@ export default async function Usage({ searchParams }: { searchParams: Promise<Re
           allLabel={t.filterAll}
           clearLabel={t.clearFilters}
           filters={[
+            {
+              name: "tool",
+              label: t.filterTool,
+              options: [
+                { value: "claude_code", label: "Claude Code" },
+                { value: "codex", label: "Codex CLI" },
+              ],
+            },
             { name: "model", label: t.filterModel, options: models.map((m) => ({ value: m.model, label: m.label })) },
             {
               name: "developer",

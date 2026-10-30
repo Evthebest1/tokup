@@ -1,6 +1,7 @@
-// Parses OTLP/HTTP JSON log exports from Claude Code (sent to Tokup's hosted
-// ingestion endpoint) into the rows Tokup stores. Pure: no I/O.
-// Shape verified against real Claude Code 2.1.287 exports (tests/fixtures).
+// Parses OTLP/HTTP JSON log exports from Claude Code and Codex CLI (sent to
+// Tokup's hosted ingestion endpoint) into the rows Tokup stores. Pure: no I/O.
+// Shapes verified against real exports (tests/fixtures): Claude Code 2.1.287,
+// Codex 0.165 (captured 2026-10-30).
 
 type AnyValue = {
   stringValue?: string;
@@ -17,8 +18,10 @@ export type OtlpLogsPayload = {
   }[];
 };
 
+export type Tool = "claude_code" | "codex";
 export type ParsedSession = {
   id: string;
+  tool: Tool;
   identity: string | null; // email, enduser.id, or anon:<user.id>
   project: string | null;
   terminalType: string | null;
@@ -44,6 +47,30 @@ export type ParsedBatch = { sessions: ParsedSession[]; requests: ParsedRequest[]
 // Resource attribute admins set via OTEL_RESOURCE_ATTRIBUTES to tag a project.
 export const PROJECT_ATTR = "tokup.project";
 
+// The only attributes Tokup ever reads. Everything else is dropped while the
+// body is parsed, so it never exists in memory as a parsed object, reaches a
+// log line or an error message. This matters: Codex always exports each tool
+// call's full command/code ("arguments") and, unless capped, its output.
+const KEEP = new Set([
+  "session.id", "conversation.id", "event.name", "event.kind", "event.timestamp", "event.sequence",
+  "user.id", "user.email", "enduser.id", "terminal.type", PROJECT_ATTR,
+  "model", "request_id", "speed", "cost_usd", "duration_ms",
+  "input_tokens", "output_tokens", "cache_read_tokens", "cache_creation_tokens",
+  "input_token_count", "output_token_count", "cached_token_count", "cache_write_token_count",
+  "tool_name", "success",
+]);
+
+// JSON.parse with the allowlist applied as a reviver (children are revived
+// before parents): attribute lists keep only KEEP keys, and free-text log
+// bodies are removed.
+export function parseOtlpJson(text: string): OtlpLogsPayload {
+  return JSON.parse(text, (key, value) => {
+    if (key === "body") return undefined;
+    if (key === "attributes" && Array.isArray(value)) return value.filter((kv: KeyValue) => kv && KEEP.has(kv.key));
+    return value;
+  });
+}
+
 const raw = (v?: AnyValue) => v?.stringValue ?? v?.intValue ?? v?.doubleValue ?? v?.boolValue;
 const str = (v?: AnyValue) => {
   const r = raw(v);
@@ -67,7 +94,10 @@ export function parseLogs(payload: OtlpLogsPayload): ParsedBatch {
         const a = new Map(resource);
         for (const kv of rec.attributes ?? []) a.set(kv.key, kv.value);
 
-        const sessionId = str(a.get("session.id"));
+        const event = str(a.get("event.name"));
+        const tool: Tool = event?.startsWith("codex.") ? "codex" : "claude_code";
+        // Codex has no session.id; conversation.id is its session.
+        const sessionId = str(a.get(tool === "codex" ? "conversation.id" : "session.id"));
         if (!sessionId) continue;
         const ts =
           str(a.get("event.timestamp")) ??
@@ -80,6 +110,7 @@ export function parseLogs(payload: OtlpLogsPayload): ParsedBatch {
         if (!s) {
           sessions.set(sessionId, {
             id: sessionId,
+            tool,
             identity,
             project: str(a.get(PROJECT_ATTR)),
             terminalType: str(a.get("terminal.type")),
@@ -92,8 +123,12 @@ export function parseLogs(payload: OtlpLogsPayload): ParsedBatch {
           s.identity ??= identity;
         }
 
-        const event = str(a.get("event.name"))?.replace(/^claude_code\./, "");
-        if (event === "api_request") {
+        if (tool === "codex") {
+          parseCodex(event, a, sessionId, ts, requests, tools);
+          continue;
+        }
+        const name = event?.replace(/^claude_code\./, "");
+        if (name === "api_request") {
           const model = str(a.get("model"));
           if (!model) continue;
           requests.push({
@@ -109,7 +144,7 @@ export function parseLogs(payload: OtlpLogsPayload): ParsedBatch {
             vendorCostUsd: num(a.get("cost_usd")),
             durationMs: num(a.get("duration_ms")),
           });
-        } else if (event === "tool_result") {
+        } else if (name === "tool_result") {
           const toolName = str(a.get("tool_name"));
           if (!toolName) continue;
           const ok = str(a.get("success"));
@@ -119,4 +154,42 @@ export function parseLogs(payload: OtlpLogsPayload): ParsedBatch {
     }
   }
   return { sessions: [...sessions.values()], requests, tools };
+}
+
+// Codex: one codex.sse_event (kind response.completed) per model response.
+// OpenAI counts cached tokens inside input and reasoning inside output, so
+// input is reduced to the uncached part; output is billed whole. No request
+// id exists, so the id is conversation + event timestamp (stable on retries).
+function parseCodex(
+  event: string | null,
+  a: Map<string, AnyValue | undefined>,
+  sessionId: string,
+  ts: string,
+  requests: ParsedRequest[],
+  tools: ParsedTool[],
+) {
+  if (event === "codex.sse_event" && str(a.get("event.kind")) === "response.completed") {
+    const model = str(a.get("model"));
+    if (!model) return;
+    const input = num(a.get("input_token_count")) ?? 0;
+    const cached = num(a.get("cached_token_count")) ?? 0;
+    requests.push({
+      id: `codex:${sessionId}:${ts}`,
+      sessionId,
+      ts,
+      model,
+      speed: null,
+      input: Math.max(0, input - cached),
+      output: num(a.get("output_token_count")) ?? 0,
+      cacheRead: cached,
+      cacheCreation: num(a.get("cache_write_token_count")) ?? 0,
+      vendorCostUsd: null,
+      durationMs: null,
+    });
+  } else if (event === "codex.tool_result") {
+    const toolName = str(a.get("tool_name"));
+    if (!toolName) return;
+    const ok = str(a.get("success"));
+    tools.push({ sessionId, ts, toolName, success: ok == null ? null : ok === "true" });
+  }
 }

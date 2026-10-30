@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
-import { parseLogs, type OtlpLogsPayload } from "@/lib/ingest/otlp";
+import { readFileSync } from "node:fs";
+import { parseLogs, parseOtlpJson, type OtlpLogsPayload } from "@/lib/ingest/otlp";
 import fixture from "./fixtures/otlp-logs.json";
 import { testDb } from "./db";
 
@@ -38,4 +39,21 @@ test("ingest_batch is idempotent and never crosses workspaces", async () => {
 
   const integ = await db.query<{ status: string }>("select status from integrations where workspace_id = $1", [WS_A]);
   expect(integ.rows[0].status).toBe("connected");
+});
+
+test("Codex and Claude Code sessions land side by side, each tool with its own integration", async () => {
+  const db = await testDb();
+  await db.exec(`insert into workspaces (id, name) values ('${WS_A}', 'A')`);
+  const cc = parseLogs(fixture as OtlpLogsPayload);
+  const cx = parseLogs(parseOtlpJson(readFileSync(new URL("./fixtures/codex-otlp-logs.json", import.meta.url), "utf8")));
+  for (const p of [cc, cx]) {
+    const batch = { ...p, requests: p.requests.map((r) => ({ ...r, costUsd: 0.01 })) };
+    await db.query("select ingest_batch($1, $2)", [WS_A, JSON.stringify(batch)]);
+  }
+  const tools = await db.query<{ tool: string; n: number }>(
+    "select tool, count(*)::int n from session_stats group by 1 order by 1",
+  );
+  expect(tools.rows).toEqual([{ tool: "claude_code", n: 1 }, { tool: "codex", n: 1 }]);
+  const integ = await db.query<{ kind: string }>("select kind from integrations where workspace_id = $1 order by 1", [WS_A]);
+  expect(integ.rows.map((r) => r.kind)).toEqual(["claude_code_otel", "codex_otel"]);
 });

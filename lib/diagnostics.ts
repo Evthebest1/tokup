@@ -28,7 +28,7 @@ export async function runDiagnostics(ws: string, now = new Date()) {
         .eq("workspace_id", ws).gte("ts", histFrom.toISOString()).order("ts").range(a, b),
     ),
     pageAll((a, b) =>
-      db.from("sessions").select("id, developer_id, project").eq("workspace_id", ws).gte("last_event_at", histFrom.toISOString()).order("id").range(a, b),
+      db.from("sessions").select("id, developer_id, project, tool").eq("workspace_id", ws).gte("last_event_at", histFrom.toISOString()).order("id").range(a, b),
     ),
     pageAll((a, b) =>
       db.from("tool_events").select("session_id, success").eq("workspace_id", ws).gte("ts", histFrom.toISOString()).order("id").range(a, b),
@@ -131,7 +131,7 @@ type ReqRow = {
   session_id: string; ts: string; model: string; input_tokens: number; output_tokens: number;
   cache_read_tokens: number; cache_creation_tokens: number; cost_usd: number | null;
 };
-type SessRow = { id: string; developer_id: string | null; project: string | null };
+type SessRow = { id: string; developer_id: string | null; project: string | null; tool?: "claude_code" | "codex" };
 
 export function buildSessions(reqRows: ReqRow[], sessRows: SessRow[], toolRows?: { session_id: string; success: boolean | null }[]): Sess[] {
   const meta = new Map(sessRows.map((s) => [s.id, s]));
@@ -166,6 +166,7 @@ export function buildSessions(reqRows: ReqRow[], sessRows: SessRow[], toolRows?:
       id,
       developerId: m?.developer_id ?? null,
       project: m?.project ?? null,
+      tool: m?.tool ?? "claude_code",
       reqs,
       cost: reqs.reduce((s, r) => s + r.cost, 0),
       primaryModel,
