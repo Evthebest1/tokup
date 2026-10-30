@@ -19,20 +19,24 @@ export default async function Settings() {
   const h = await headers();
   const endpoint = `${h.get("x-forwarded-proto") ?? "https"}://${h.get("host")}/api/ingest/otlp`;
 
-  const [connection, activeToken] = await Promise.all([
+  const [connection, tools, tokens] = await Promise.all([
     readConnection(db, workspace.id),
+    db.from("integrations").select("kind, last_event_at").eq("workspace_id", workspace.id),
     // ingest_tokens isn't readable by clients; the workspace id above comes from
-    // the caller's own session, so this only ever reads their token's metadata.
+    // the caller's own session, so this only ever reads their tokens' metadata.
     serviceClient()
       .from("ingest_tokens")
-      .select("created_at")
+      .select("id, label, created_at, last_used_at")
       .eq("workspace_id", workspace.id)
       .is("revoked_at", null)
-      .order("created_at", { ascending: false })
-      .limit(1)
-      .maybeSingle(),
+      .order("created_at"),
   ]);
   const connected = connection?.status === "connected";
+  const lastEventOf = (kind: string) => tools.data?.find((i) => i.kind === kind)?.last_event_at ?? null;
+  const toolStatus = [
+    { name: "Claude Code", at: lastEventOf("claude_code_otel") },
+    { name: "Codex CLI", at: lastEventOf("codex_otel") },
+  ];
 
   return (
     <>
@@ -50,14 +54,24 @@ export default async function Settings() {
             </span>
           </div>
           <p className="m-0 mb-1 text-[13px] text-ink-muted">{t.settingsIntegrationsSub}</p>
-          {connection?.last_event_at && (
-            <p className="m-0 mb-4 text-xs text-ink-faint">{t.lastEvent.replace("{when}", dateTime(connection.last_event_at, lang))}</p>
-          )}
+          <ul className="m-0 mb-4 flex list-none flex-col gap-0.5 p-0 text-xs text-ink-faint">
+            {toolStatus.map((s) => (
+              <li key={s.name}>
+                <span className="text-ink-muted">{s.name}</span> ·{" "}
+                {s.at ? t.lastEvent.replace("{when}", dateTime(s.at, lang)) : t.noEventsYet}
+              </li>
+            ))}
+          </ul>
           <div className="mt-4">
             <ConnectClaudeCode
               t={t}
               endpoint={endpoint}
-              activeSince={activeToken.data ? dateTime(activeToken.data.created_at, lang) : null}
+              tokens={(tokens.data ?? []).map((k) => ({
+                id: k.id,
+                label: k.label,
+                created: dateTime(k.created_at, lang),
+                lastUsed: k.last_used_at ? dateTime(k.last_used_at, lang) : null,
+              }))}
             />
           </div>
         </section>

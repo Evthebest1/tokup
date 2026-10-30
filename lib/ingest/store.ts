@@ -30,6 +30,17 @@ export async function workspaceForToken(token: string): Promise<string | null> {
   return ws;
 }
 
+// "Last used" for the Settings token list. Written at most once per TOUCH_MS per
+// token per instance, so exporters sending every few seconds cost ~nothing.
+const TOUCH_MS = 5 * 60_000;
+const touched = new Map<string, number>();
+export async function touchToken(token: string) {
+  const hash = hashToken(token);
+  if (Date.now() - (touched.get(hash) ?? 0) < TOUCH_MS) return;
+  touched.set(hash, Date.now());
+  await serviceClient().from("ingest_tokens").update({ last_used_at: new Date().toISOString() }).eq("token_hash", hash);
+}
+
 export async function loadCatalog(): Promise<CatalogEntry[]> {
   if (catalogCache && Date.now() - catalogCache.at < CATALOG_TTL_MS) return catalogCache.entries;
   const { data, error } = await serviceClient().from("model_catalog").select("*");

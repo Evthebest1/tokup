@@ -19,6 +19,8 @@ The product spec and prototypes live outside the repo, in `OneDrive/Documents/To
   - Codex events are `codex.*`: session = `conversation.id`; one `codex.sse_event` (kind `response.completed`) per model response; request id = `codex:<conversation>:<event.timestamp>` (Codex has none). OpenAI counts cached tokens inside input, so input is stored uncached-only. Codex can't tag projects.
   - Decided 2026-10-30 against real data: Claude Code stays on OTel. Its local transcripts do carry the model per message, but they repeat each message once per content block and miss internal calls. Codex's OTel export was verified on a live capture (matches its session file exactly, covers `codex exec`).
   - `sessions.tool` (`claude_code` | `codex`); each tool gets its own `integrations` row.
+- **Ingestion tokens** are named and independent (one per machine or tool): creating one never revokes others; each can be revoked alone. `last_used_at` is touched by the endpoint at most every 5 min per token per instance (`touchToken`). Settings shows "Last event" per tool.
+- Config is read at process start: Claude Code sessions already open, and Codex's background app-server process, keep the old settings until restarted. The setup steps say so.
   - `ingest_batch()` (SQL) writes it idempotently and never crosses workspaces.
   - Call it the "ingestion endpoint". "Local collector" means only the deferred on-machine enforcement layer.
 - **ModelCatalog** (`model_catalog` table, `lib/catalog.ts`): the only source of prices. Versioned by `effective_from`; never UPDATE prices in place. Unknown models stay unpriced, never guessed.

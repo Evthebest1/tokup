@@ -33,7 +33,7 @@ export async function GET() {
       all("findings"),
       all("applied_actions"),
       db.from("integrations").select("kind, status, last_event_at, last_error").eq("workspace_id", ws),
-      serviceClient().from("ingest_tokens").select("label, created_at, revoked_at").eq("workspace_id", ws),
+      serviceClient().from("ingest_tokens").select("label, created_at, last_used_at, revoked_at").eq("workspace_id", ws),
       budgets.length ? db.from("budget_alerts").select("*").in("budget_id", budgets.map((b) => b.id)) : { data: [] },
     ]);
 

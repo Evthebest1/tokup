@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { CodeBlock } from "@/components/dashboard/code-block";
 import { btnGhost, btnPrimary } from "@/components/dashboard/ui";
 import type { AppCopy } from "@/lib/i18n/app";
-import { generateIngestToken } from "./actions";
+import { createIngestToken, revokeIngestToken } from "./actions";
 
 const TOKEN_PLACEHOLDER = "<your-ingestion-token>";
 
@@ -41,43 +41,87 @@ protocol = "json"
 headers = { Authorization = "Bearer ${token}" }`;
 }
 
-export function ConnectClaudeCode({ t, endpoint, activeSince }: { t: AppCopy; endpoint: string; activeSince: string | null }) {
-  const [token, setToken] = useState<string | null>(null);
-  const [failed, setFailed] = useState(false);
-  const [pending, start] = useTransition();
+export type TokenRow = { id: string; label: string; created: string; lastUsed: string | null };
 
-  const generate = () => {
-    if (activeSince && !token && !window.confirm(t.regenerateWarn)) return;
+export function ConnectClaudeCode({ t, endpoint, tokens }: { t: AppCopy; endpoint: string; tokens: TokenRow[] }) {
+  // The token just created: shown once, and filled into both snippets below.
+  const [fresh, setFresh] = useState<{ id: string; token: string; label: string } | null>(null);
+  const [error, setError] = useState<"name" | "failed" | null>(null);
+  const [pending, start] = useTransition();
+  const token = fresh?.token ?? null;
+
+  const create = (fd: FormData) =>
     start(async () => {
-      const res = await generateIngestToken();
+      const res = await createIngestToken(fd);
       if ("token" in res) {
-        setToken(res.token);
-        setFailed(false);
-      } else setFailed(true);
+        setFresh({ id: res.id, token: res.token, label: String(fd.get("label")).trim() });
+        setError(null);
+      } else setError(res.error);
+    });
+
+  const revoke = (row: TokenRow) => {
+    if (!window.confirm(t.revokeConfirm.replace("{name}", row.label))) return;
+    start(async () => {
+      if (!(await revokeIngestToken(row.id)).ok) return setError("failed");
+      // A revoked token must not stay on screen or in the snippets.
+      if (fresh?.id === row.id) setFresh(null);
     });
   };
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-col gap-2 rounded-md bg-surface-300 p-4">
+      <div className="flex flex-col gap-3 rounded-md bg-surface-300 p-4">
         <div className="text-sm font-semibold text-ink">{t.tokenTitle}</div>
         <p className="m-0 text-[13px] text-ink-muted">{t.tokenSub}</p>
-        {token ? (
-          <>
+
+        {tokens.length === 0 ? (
+          <p className="m-0 text-[13px] text-ink-faint">{t.tokenNone}</p>
+        ) : (
+          <ul className="m-0 flex list-none flex-col gap-2 p-0">
+            {tokens.map((row) => (
+              <li key={row.id} className="flex flex-wrap items-center justify-between gap-2 rounded-sm border border-line bg-surface-200 px-3 py-2">
+                <div className="min-w-0">
+                  <div className="truncate text-[13px] font-semibold text-ink">{row.label}</div>
+                  <div className="text-xs text-ink-faint">
+                    {t.tokenCreated.replace("{when}", row.created)} ·{" "}
+                    {row.lastUsed ? t.tokenLastUsed.replace("{when}", row.lastUsed) : t.tokenNeverUsed}
+                  </div>
+                </div>
+                <button type="button" onClick={() => revoke(row)} disabled={pending} className={btnGhost}>
+                  {t.revokeToken}
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        {fresh && (
+          <div className="flex flex-col gap-2">
+            <div className="text-[13px] text-ink">{t.tokenNew.replace("{name}", fresh.label)}</div>
             <code className="block overflow-x-auto rounded-sm border border-line bg-surface-200 px-3 py-2 font-mono text-[13px] text-ink">
-              {token}
+              {fresh.token}
             </code>
             <p className="m-0 text-xs font-semibold text-ink">{t.tokenShownOnce}</p>
-          </>
-        ) : (
-          <p className="m-0 text-[13px] text-ink-faint">{activeSince ? t.tokenActive.replace("{when}", activeSince) : t.tokenNone}</p>
+          </div>
         )}
-        <div className="flex flex-wrap items-center gap-3">
-          <button type="button" onClick={generate} disabled={pending} className={activeSince || token ? btnGhost : btnPrimary}>
-            {activeSince || token ? t.regenerateToken : t.generateToken}
+
+        <form action={create} className="flex flex-wrap items-end gap-3">
+          <label className="flex min-w-[220px] flex-1 flex-col gap-1.5">
+            <span className="text-xs font-semibold text-ink">{t.tokenName}</span>
+            <input
+              name="label"
+              required
+              maxLength={60}
+              placeholder={t.tokenNamePlaceholder}
+              className="rounded-[8px] border border-line bg-surface-200 px-3 py-2 text-[13px] text-ink"
+            />
+          </label>
+          <button type="submit" disabled={pending} className={tokens.length ? btnGhost : btnPrimary}>
+            {t.createToken}
           </button>
-          {failed && <span role="alert" className="text-xs text-signal-red">{t.errSave}</span>}
-        </div>
+        </form>
+        <p className="m-0 text-xs text-ink-faint">{t.tokenIndependent}</p>
+        {error && <span role="alert" className="text-xs text-signal-red">{error === "name" ? t.tokenNameError : t.errSave}</span>}
       </div>
 
       <div className="flex flex-col gap-2">

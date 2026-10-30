@@ -10,21 +10,35 @@ import { currentWorkspace } from "@/lib/workspace";
 // Every action resolves the caller's workspace from their session first, so a
 // request can only ever touch the signed-in admin's own workspace.
 
-export async function generateIngestToken(): Promise<{ token: string } | { error: true }> {
+// Tokens are named and independent: creating one never touches the others, so
+// adding a device or tool can't disconnect an existing one.
+export async function createIngestToken(form: FormData): Promise<{ id: string; token: string } | { error: "name" | "failed" }> {
   const { workspace } = await currentWorkspace();
-  const admin = serviceClient(); // ingest_tokens has no client-side access by design
+  const label = String(form.get("label") ?? "").trim();
+  if (label.length < 1 || label.length > 60) return { error: "name" };
   const token = newIngestToken();
-  // One active token per workspace in v1: revoke the old one first.
-  const revoke = await admin
+  // ingest_tokens has no client-side access by design.
+  const { data, error } = await serviceClient()
+    .from("ingest_tokens")
+    .insert({ workspace_id: workspace.id, token_hash: hashToken(token), label })
+    .select("id")
+    .single();
+  if (error) return { error: "failed" };
+  revalidatePath("/app/settings");
+  return { id: data.id, token };
+}
+
+export async function revokeIngestToken(id: string): Promise<{ ok: boolean }> {
+  const { workspace } = await currentWorkspace();
+  const { error } = await serviceClient()
     .from("ingest_tokens")
     .update({ revoked_at: new Date().toISOString() })
-    .eq("workspace_id", workspace.id)
+    .eq("id", id)
+    .eq("workspace_id", workspace.id) // never another workspace's token
     .is("revoked_at", null);
-  if (revoke.error) return { error: true };
-  const insert = await admin.from("ingest_tokens").insert({ workspace_id: workspace.id, token_hash: hashToken(token) });
-  if (insert.error) return { error: true };
+  if (error) return { ok: false };
   revalidatePath("/app/settings");
-  return { token };
+  return { ok: true };
 }
 
 export async function updateWorkspace(form: FormData): Promise<{ ok: boolean }> {

@@ -13,7 +13,7 @@ import { after, NextResponse, type NextRequest } from "next/server";
 import { maybeCheckBudgetAlerts } from "@/lib/alerts";
 import { findEntry, priceRequest } from "@/lib/catalog";
 import { parseLogs, parseOtlpJson, type OtlpLogsPayload } from "@/lib/ingest/otlp";
-import { loadCatalog, workspaceForToken } from "@/lib/ingest/store";
+import { loadCatalog, touchToken, workspaceForToken } from "@/lib/ingest/store";
 import { serviceClient } from "@/lib/supabase/service";
 
 const MAX_BYTES = 5 * 1024 * 1024;
@@ -31,6 +31,7 @@ export async function POST(req: NextRequest) {
 
   const ws = await workspaceForToken(token);
   if (!ws) return fail(401, "invalid token");
+  after(() => touchToken(token).catch((e) => console.error("token touch failed", { ws, message: (e as Error).message })));
 
   let payload: OtlpLogsPayload;
   try {
