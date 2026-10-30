@@ -27,7 +27,7 @@ endpoint = "https://tokup.dev/api/ingest/otlp/v1/logs"
 protocol = "json"
 headers = { Authorization = "Bearer <your-ingestion-token>" }`;
 
-export type DocBlock = { p: string } | { ul: string[] } | { code: string } | { h3: string };
+export type DocBlock = { p: string } | { ul: string[] } | { code: string } | { h3: string } | { note: { lead: string; body: string } };
 export type DocSection = { id: string; title: string; blocks: DocBlock[] };
 
 const en = {
@@ -57,8 +57,8 @@ const en = {
       id: "connect",
       title: "Connect Claude Code",
       blocks: [
-        { h3: "1. Generate an ingestion token" },
-        { p: "In the app, open Settings and generate an ingestion token. Each developer's Claude Code sends usage with it, so treat it like a password. It's shown only once — copy it right away. If you lose it, generate a new one; that immediately disconnects every machine using the old token." },
+        { h3: "1. Create an ingestion token" },
+        { p: "In the app, open Settings and create an ingestion token, named after the machine or tool it's for (for example “MacBook – Claude Code”). Treat it like a password: it's shown only once, so copy it right away. Use one token per machine or tool. Creating a token never disconnects the others, and revoking one only stops what uses it. If you lose a token, create a new one and revoke the old one." },
         { h3: "2. Add the env block" },
         { p: "Add this to each developer's `~/.claude/settings.json` (merge it into an existing `\"env\"` block if there is one), replacing the placeholder with your token. Settings shows the same block with your token already filled in." },
         { code: SETUP_SNIPPET },
@@ -67,16 +67,16 @@ const en = {
         { p: "Change `tokup.project=my-project` in `OTEL_RESOURCE_ATTRIBUTES` to your project's name so spend splits by project. Usage without it shows as untagged." },
         { h3: "4. Start a new session" },
         { p: "Start a new Claude Code session. Usage shows up on the Overview within seconds of the next request." },
-        { p: "If Claude Code was already open when you changed this, sessions that were open keep the old settings: start a new one. In a terminal, type `/exit`, then run `claude --continue` to carry on the same conversation with the new settings." },
+        { note: { lead: "Was Claude Code already open when you changed this?", body: "Sessions that were open keep the old settings, so start a new one. In a terminal, type `/exit`, then run `claude --continue` to carry on the same conversation." } },
       ],
     },
     {
       id: "codex",
       title: "Connect Codex CLI",
       blocks: [
-        { p: "Codex uses the same ingestion token. Add this to `~/.codex/config.toml` on each machine, replacing any existing `[otel]` section:" },
+        { p: "Use the token you created for this machine, or create a separate one for Codex in Settings. Add this to `~/.codex/config.toml`, replacing any existing `[otel]` section:" },
         { code: CODEX_SNIPPET },
-        { p: "If Codex was already open when you changed this config, restart it first. In a terminal, run `codex app-server daemon restart` (this ends any Codex session in progress): Codex keeps a background process that reads `config.toml` only when it starts. If you use the Codex app, quit it completely and reopen it." },
+        { note: { lead: "Was Codex already open when you changed this config?", body: "Restart it first. In a terminal, run `codex app-server daemon restart` (this ends any Codex session in progress). If you use the Codex app, quit it completely and reopen it. Codex keeps a background process that reads `config.toml` only when it starts." } },
         { p: "Start a new Codex session; usage shows up within seconds. This covers interactive sessions, `codex exec` and the Codex app. Sessions show as untagged, since Codex can't tag projects yet." },
         { p: "Codex always includes the commands it runs (and, for its JavaScript tool, the code) in its export, and offers no setting to turn that off. Tokup drops those fields the moment a request arrives, while parsing it: they are never stored, logged or forwarded. `max_bytes = 0` stops Codex sending command output at all." },
         { p: "Codex reports no cost, so Tokup prices its usage from OpenAI's published API prices. On a ChatGPT plan, that's an API-equivalent figure, not what you're billed." },
@@ -178,8 +178,8 @@ const fr: typeof en = {
       id: "connect",
       title: "Connecter Claude Code",
       blocks: [
-        { h3: "1. Générer un token d'ingestion" },
-        { p: "Dans l'application, ouvrez Paramètres et générez un token d'ingestion. Le Claude Code de chaque développeur envoie son usage avec ce token : traitez-le comme un mot de passe. Il n'est affiché qu'une fois — copiez-le tout de suite. Si vous le perdez, générez-en un nouveau ; cela déconnecte immédiatement toutes les machines qui utilisent l'ancien." },
+        { h3: "1. Créer un token d'ingestion" },
+        { p: "Dans l'application, ouvrez Paramètres et créez un token d'ingestion, nommé d'après la machine ou l'outil concerné (par exemple « MacBook – Claude Code »). Traitez-le comme un mot de passe : il n'est affiché qu'une fois, copiez-le tout de suite. Utilisez un token par machine ou par outil. Créer un token ne déconnecte jamais les autres, et en révoquer un n'arrête que ce qui l'utilise. Si vous perdez un token, créez-en un nouveau et révoquez l'ancien." },
         { h3: "2. Ajouter le bloc env" },
         { p: "Ajoutez ceci au fichier `~/.claude/settings.json` de chaque développeur (à fusionner dans un bloc `\"env\"` existant le cas échéant), en remplaçant le texte provisoire par votre token. Paramètres affiche le même bloc avec votre token déjà rempli." },
         { code: SETUP_SNIPPET },
@@ -188,16 +188,16 @@ const fr: typeof en = {
         { p: "Remplacez `tokup.project=my-project` dans `OTEL_RESOURCE_ATTRIBUTES` par le nom de votre projet pour répartir la dépense par projet. Sans cela, l'usage apparaît comme non identifié." },
         { h3: "4. Lancer une nouvelle session" },
         { p: "Lancez une nouvelle session Claude Code. L'usage apparaît dans la vue d'ensemble quelques secondes après la requête suivante." },
-        { p: "Si Claude Code était déjà ouvert quand vous avez fait ce changement, les sessions ouvertes gardent les anciens paramètres : lancez-en une nouvelle. Dans un terminal, tapez `/exit` puis lancez `claude --continue` pour reprendre la même conversation avec les nouveaux paramètres." },
+        { note: { lead: "Claude Code était-il déjà ouvert quand vous avez fait ce changement ?", body: "Les sessions ouvertes gardent les anciens paramètres : lancez-en une nouvelle. Dans un terminal, tapez `/exit` puis lancez `claude --continue` pour reprendre la même conversation." } },
       ],
     },
     {
       id: "codex",
       title: "Connecter Codex CLI",
       blocks: [
-        { p: "Codex utilise le même token d'ingestion. Ajoutez ceci à `~/.codex/config.toml` sur chaque machine, en remplaçant toute section `[otel]` existante :" },
+        { p: "Utilisez le token créé pour cette machine, ou créez-en un séparé pour Codex dans Paramètres. Ajoutez ceci à `~/.codex/config.toml`, en remplaçant toute section `[otel]` existante :" },
         { code: CODEX_SNIPPET },
-        { p: "Si Codex était déjà ouvert quand vous avez modifié cette configuration, redémarrez-le d'abord. Dans un terminal, lancez `codex app-server daemon restart` (cela met fin à toute session Codex en cours) : Codex garde un processus en arrière-plan qui ne lit `config.toml` qu'à son démarrage. Si vous utilisez l'application Codex, quittez-la complètement puis rouvrez-la." },
+        { note: { lead: "Codex était-il déjà ouvert quand vous avez modifié cette configuration ?", body: "Redémarrez-le d'abord. Dans un terminal, lancez `codex app-server daemon restart` (cela met fin à toute session Codex en cours). Si vous utilisez l'application Codex, quittez-la complètement puis rouvrez-la. Codex garde un processus en arrière-plan qui ne lit `config.toml` qu'à son démarrage." } },
         { p: "Lancez une nouvelle session Codex ; l'usage apparaît en quelques secondes. Cela couvre les sessions interactives, `codex exec` et l'application Codex. Les sessions apparaissent sans projet, car Codex ne permet pas encore d'en identifier." },
         { p: "Codex inclut toujours dans son export les commandes qu'il exécute (et, pour son outil JavaScript, le code), sans réglage pour le désactiver. Tokup supprime ces champs dès qu'une requête arrive, pendant sa lecture : ils ne sont jamais stockés, journalisés ni transmis. `max_bytes = 0` empêche Codex d'envoyer la sortie des commandes." },
         { p: "Codex ne fournit pas de coût : Tokup chiffre son usage à partir des prix API publiés par OpenAI. Avec un forfait ChatGPT, c'est un équivalent API, pas ce qui vous est facturé." },

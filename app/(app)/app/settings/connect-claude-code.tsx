@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { Callout } from "@/components/dashboard/callout";
 import { CodeBlock } from "@/components/dashboard/code-block";
 import { btnGhost, btnPrimary } from "@/components/dashboard/ui";
 import type { AppCopy } from "@/lib/i18n/app";
@@ -130,6 +131,7 @@ export function ConnectClaudeCode({ t, endpoint, tokens }: { t: AppCopy; endpoin
         <p className="m-0 text-xs text-ink-faint">{t.setupStep1Admin}</p>
         <p className="m-0 text-[13px] text-ink">{t.setupStep2}</p>
         <p className="m-0 text-[13px] text-ink">{t.setupStep3}</p>
+        <Callout lead={t.alreadyOpenClaudeLead} body={t.alreadyOpenClaude} />
       </div>
 
       <div className="flex flex-col gap-2 border-t border-line pt-4">
@@ -138,6 +140,7 @@ export function ConnectClaudeCode({ t, endpoint, tokens }: { t: AppCopy; endpoin
         <CodeBlock code={codexSnippet(endpoint, token ?? TOKEN_PLACEHOLDER)} copy={t.copy} copied={t.copied} />
         <p className="m-0 text-xs text-ink-faint">{t.codexNote}</p>
         <p className="m-0 text-[13px] text-ink">{t.codexStep2}</p>
+        <Callout lead={t.alreadyOpenCodexLead} body={t.alreadyOpenCodex} />
       </div>
     </div>
   );

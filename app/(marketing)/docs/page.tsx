@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Fragment } from "react";
 import { Logo } from "@/components/brand/logo";
+import { Callout } from "@/components/dashboard/callout";
 import { CodeBlock } from "@/components/dashboard/code-block";
 import { wrap } from "@/components/marketing/ui";
 import { docs, type DocBlock } from "@/lib/i18n/docs";
@@ -30,6 +31,7 @@ function Inline({ text }: { text: string }) {
 function Block({ b, copy, copied }: { b: DocBlock; copy: string; copied: string }) {
   if ("h3" in b) return <h3 className="mt-6 mb-2 text-base font-semibold text-ink">{b.h3}</h3>;
   if ("code" in b) return <div className="my-4"><CodeBlock code={b.code} copy={copy} copied={copied} /></div>;
+  if ("note" in b) return <div className="my-4"><Callout lead={b.note.lead} body={b.note.body} /></div>;
   if ("ul" in b)
     return (
       <ul className="my-3 list-disc space-y-1.5 pl-6 text-[15px] leading-relaxed text-ink-muted">
