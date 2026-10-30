@@ -167,8 +167,8 @@ function LogoStrip({ t }: P) {
             <span key={label}
               className={cn(
                 "inline-flex items-center gap-2.5 rounded-full border px-4 py-2.5 text-[15px] font-semibold",
-                // Only Claude Code is wired up today (worksWithNote); the rest read as roadmap.
-                i === 0 ? "border-brand-green bg-surface-100 text-ink"
+                // Claude Code and Codex CLI are wired up today (worksWithNote); the rest read as roadmap.
+                i < 2 ? "border-brand-green bg-surface-100 text-ink"
                   : i === tools.length - 1 ? "border-dashed border-line bg-surface-100 text-ink-muted"
                   : "border-line bg-surface-100 text-ink-muted",
               )}>
@@ -216,10 +216,11 @@ function Pillars({ t }: P) {
 
 /* ---------------- Fleet ---------------- */
 const fleetRows = [
-  { tool: "Claude Code", adoption: "82%", spend: "$2,190", trend: "↓ 12%", color: "text-brand-green" },
-  { tool: "Codex CLI", adoption: "41%", spend: "$1,340", trend: "↑ 6%", color: "text-brand-orange" },
-  { tool: "Cursor", adoption: "29%", spend: "$810", trend: "↓ 3%", color: "text-brand-green" },
-  { tool: "MCP: internal-docs", adoption: "17%", spend: "$210", trend: null, color: "text-brand-yellow" },
+  // The two tools Tokup ingests today, by model (sample numbers).
+  { tool: "Claude Code · Opus", adoption: "82%", spend: "$2,190", trend: "↓ 12%", color: "text-brand-green" },
+  { tool: "Claude Code · Sonnet", adoption: "64%", spend: "$640", trend: "↓ 3%", color: "text-brand-green" },
+  { tool: "Codex · GPT-6 Sol", adoption: "41%", spend: "$1,340", trend: "↑ 6%", color: "text-brand-orange" },
+  { tool: "Codex · GPT-6 Luna", adoption: "29%", spend: "$90", trend: "↓ 2%", color: "text-brand-green" },
 ];
 
 function Fleet({ t }: P) {
