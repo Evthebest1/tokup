@@ -35,6 +35,10 @@ describe("billingFromSubscription", () => {
   });
   test("an ended subscription returns the workspace to free", () => {
     expect(billingFromSubscription(sub({ status: "canceled" }))).toMatchObject({ plan: "free", stripe_subscription_id: null, subscription_status: "canceled" });
+    // nothing stale left from the ended plan (it would read "Free · billed annually · 3 seats")
+    expect(billingFromSubscription(sub({ status: "canceled", key: "team_annual_seat", interval: "year", quantity: 3 }))).toMatchObject({
+      plan: "free", seats: null, billing_interval: null, current_period_end: null, cancel_at_period_end: false,
+    });
   });
 });
 
@@ -139,6 +143,12 @@ describe("Stripe webhook route", () => {
     const again = await POST(signedRequest(subUpdated));
     expect(await again.json()).toMatchObject({ duplicate: true });
     expect(ops).toEqual([]);
+  });
+
+  test("a subscription created outside Checkout (dashboard/API) syncs too", async () => {
+    const res = await POST(signedRequest({ ...subUpdated, id: "evt_3", type: "customer.subscription.created" }));
+    expect(res.status).toBe(200);
+    expect(ops.find((o) => o.table === "workspaces" && o.op === "update")?.values).toMatchObject({ plan: "individual" });
   });
 
   test("events it doesn't handle are acknowledged and ignored", async () => {

@@ -12,6 +12,7 @@ import { serviceClient } from "@/lib/supabase/service";
 
 const HANDLED = new Set([
   "checkout.session.completed",
+  "customer.subscription.created", // subscriptions made outside Checkout (dashboard, API)
   "customer.subscription.updated",
   "customer.subscription.deleted",
   "invoice.payment_failed",
@@ -57,6 +58,7 @@ async function handle(event: Stripe.Event) {
         .eq("id", s.client_reference_id);
       return syncSubscription(idOf(s.subscription)!);
     }
+    case "customer.subscription.created":
     case "customer.subscription.updated":
     case "customer.subscription.deleted":
       return syncSubscription(event.data.object.id);

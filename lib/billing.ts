@@ -39,13 +39,21 @@ export function billingFromSubscription(sub: SubscriptionLike) {
   const key = item?.price.lookup_key ?? "";
   const plan: Plan = key.startsWith("individual_") ? "individual" : key.startsWith("team_") ? "team" : "free";
   const ended = sub.status === "canceled" || sub.status === "incomplete_expired";
+  // An ended subscription leaves nothing behind but its status: the
+  // workspace is simply free again.
+  if (ended) {
+    return {
+      plan: "free" as const, billing_interval: null, seats: null, subscription_status: sub.status,
+      current_period_end: null, cancel_at_period_end: false, stripe_subscription_id: null,
+    };
+  }
   return {
-    plan: ended ? ("free" as const) : plan,
+    plan,
     billing_interval: (item?.price.recurring?.interval === "year" ? "year" : item ? "month" : null) as "month" | "year" | null,
     seats: plan === "team" ? (item?.quantity ?? null) : null,
     subscription_status: sub.status,
     current_period_end: item ? new Date(item.current_period_end * 1000).toISOString() : null,
     cancel_at_period_end: sub.cancel_at_period_end || sub.cancel_at != null,
-    stripe_subscription_id: ended ? null : sub.id,
+    stripe_subscription_id: sub.id,
   };
 }

@@ -18,6 +18,7 @@ const stripe = new Stripe(key);
 const SITE = "https://tokup.dev";
 const EVENTS = [
   "checkout.session.completed",
+  "customer.subscription.created",
   "customer.subscription.updated",
   "customer.subscription.deleted",
   "invoice.payment_failed",
