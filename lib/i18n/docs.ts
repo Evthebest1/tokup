@@ -66,7 +66,7 @@ const en = {
         { h3: "3. Tag projects (optional)" },
         { p: "Change `tokup.project=my-project` in `OTEL_RESOURCE_ATTRIBUTES` to your project's name so spend splits by project. Usage without it shows as untagged." },
         { h3: "4. Start a new session" },
-        { p: "Start a new Claude Code session. Usage shows up on the Overview within seconds of the next request." },
+        { p: "Start a new Claude Code session. Sessions that were already open keep their old settings until restarted. Usage shows up on the Overview within seconds of the next request." },
       ],
     },
     {
@@ -75,7 +75,7 @@ const en = {
       blocks: [
         { p: "Codex uses the same ingestion token. Add this to `~/.codex/config.toml` on each machine, replacing any existing `[otel]` section:" },
         { code: CODEX_SNIPPET },
-        { p: "Start a new Codex session; usage shows up within seconds. This covers interactive sessions, `codex exec` and the Codex app. Sessions show as untagged, since Codex can't tag projects yet." },
+        { p: "Quit Codex completely, including the Codex app if it's open: it keeps a background process that reads `config.toml` only when it starts. Then start a new session; usage shows up within seconds. This covers interactive sessions, `codex exec` and the Codex app. Sessions show as untagged, since Codex can't tag projects yet." },
         { p: "Codex always includes the commands it runs (and, for its JavaScript tool, the code) in its export, and offers no setting to turn that off. Tokup drops those fields the moment a request arrives, while parsing it: they are never stored, logged or forwarded. `max_bytes = 0` stops Codex sending command output at all." },
         { p: "Codex reports no cost, so Tokup prices its usage from OpenAI's published API prices. On a ChatGPT plan, that's an API-equivalent figure, not what you're billed." },
       ],
@@ -185,7 +185,7 @@ const fr: typeof en = {
         { h3: "3. Identifier les projets (facultatif)" },
         { p: "Remplacez `tokup.project=my-project` dans `OTEL_RESOURCE_ATTRIBUTES` par le nom de votre projet pour répartir la dépense par projet. Sans cela, l'usage apparaît comme non identifié." },
         { h3: "4. Lancer une nouvelle session" },
-        { p: "Lancez une nouvelle session Claude Code. L'usage apparaît dans la vue d'ensemble quelques secondes après la requête suivante." },
+        { p: "Lancez une nouvelle session Claude Code. Les sessions déjà ouvertes gardent leurs anciens paramètres jusqu'à leur redémarrage. L'usage apparaît dans la vue d'ensemble quelques secondes après la requête suivante." },
       ],
     },
     {
@@ -194,7 +194,7 @@ const fr: typeof en = {
       blocks: [
         { p: "Codex utilise le même token d'ingestion. Ajoutez ceci à `~/.codex/config.toml` sur chaque machine, en remplaçant toute section `[otel]` existante :" },
         { code: CODEX_SNIPPET },
-        { p: "Lancez une nouvelle session Codex ; l'usage apparaît en quelques secondes. Cela couvre les sessions interactives, `codex exec` et l'application Codex. Les sessions apparaissent sans projet, car Codex ne permet pas encore d'en identifier." },
+        { p: "Quittez complètement Codex, y compris l'application Codex si elle est ouverte : elle garde un processus en arrière-plan qui ne lit `config.toml` qu'à son démarrage. Lancez ensuite une nouvelle session ; l'usage apparaît en quelques secondes. Cela couvre les sessions interactives, `codex exec` et l'application Codex. Les sessions apparaissent sans projet, car Codex ne permet pas encore d'en identifier." },
         { p: "Codex inclut toujours dans son export les commandes qu'il exécute (et, pour son outil JavaScript, le code), sans réglage pour le désactiver. Tokup supprime ces champs dès qu'une requête arrive, pendant sa lecture : ils ne sont jamais stockés, journalisés ni transmis. `max_bytes = 0` empêche Codex d'envoyer la sortie des commandes." },
         { p: "Codex ne fournit pas de coût : Tokup chiffre son usage à partir des prix API publiés par OpenAI. Avec un forfait ChatGPT, c'est un équivalent API, pas ce qui vous est facturé." },
       ],
