@@ -82,11 +82,14 @@ export function renderFinding(
     median: usd(Number(p.medianUsd ?? 0)),
     model: p.model ? modelLabel(String(p.model), ctx.catalog) : "",
     suggested: p.suggestedModel ? modelLabel(String(p.suggestedModel), ctx.catalog) : "",
+    tool: p.tool === "codex" ? "Codex CLI" : "Claude Code",
     day: p.day
       ? new Date(`${p.day}T00:00:00Z`).toLocaleDateString(ctx.lang === "fr" ? "fr-FR" : "en-US", { month: "short", day: "numeric", timeZone: "UTC" })
       : "",
   };
+  // model_routing has one template set per confidence state (general | proven).
+  const id = typeof p.confidence === "string" ? `${f.rule_id}_${p.confidence}` : f.rule_id;
   const fill = (key: string) =>
-    String((t as Record<string, string>)[`rule_${f.rule_id}_${key}`] ?? "").replace(/\{(\w+)\}/g, (_, k) => values[k] ?? "");
+    String((t as Record<string, string>)[`rule_${id}_${key}`] ?? "").replace(/\{(\w+)\}/g, (_, k) => values[k] ?? "");
   return { title: fill("title"), sub: fill("sub"), fix: fill("fix") };
 }

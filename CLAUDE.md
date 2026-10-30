@@ -27,9 +27,11 @@ The product spec and prototypes live outside the repo, in `OneDrive/Documents/To
   - Cache writes are priced at the 1h rate when that reproduces Claude Code's own `cost_usd`.
   - OpenAI rows (`provider = 'openai'`): 30m write → `price_cache_write_5m`, 12h write → `price_cache_write_1h`, default short TTL; long context (>272K) uses `long_context_output_multiplier` for output. Verified by hand against https://developers.openai.com/api/docs/pricing.
 - **Diagnose**: 5 pure rules in `lib/rules/`. **All thresholds live in `lib/rules/thresholds.ts` and are provisional.** Retune on real usage.
-  - **Learned rules** (addendum §2), personalized per account from its own history:
-    - `oversized_model` and `learned_routing` skip Codex sessions (their fix is a Claude Code setting); the other rules apply to both tools.
-    - `learned_routing` (`lib/rules/learned-routing.ts`): over 28 days, top-tier sessions whose shape (request count × output size) the account already runs on a cheaper model with a tool success rate no worse. Recommend-only, since settings can't route by session shape. Skips projects `oversized_model` flagged.
+  - **Model routing** (`lib/rules/model-routing.ts`; replaced `oversized_model` + `learned_routing`, whose ids remain only on old findings): one finding per tool + project, in exactly two states (`params.confidence`).
+    - `general`: Tokup's heuristic (short, low-output, recurring top-tier sessions over 7 days), priced at `ROUTING_TARGET[tool]` (Claude → Sonnet 5.5, Codex → GPT-6.1 Sol).
+    - `proven`: the account's own 28 days show sessions of the same shape on a cheaper model of the same tool, with tool success no worse, and top-tier ones within `LEARNED.recentDays` (14). Wins over general; same dedupe key, so it upgrades in place.
+    - A finding dismissed as `general` reopens once when it becomes `proven` (`reopenOnUpgrade`); a dismissed proven one stays dismissed. Tools are never compared with each other.
+    - Apply in both states: Claude → `"model"` in `.claude/settings.json`; Codex → top-level `model = "…"` in `~/.codex/config.toml`. The confidence label is shown prominently wherever Apply appears (`Callout` for general). Evan's rule: never let the state be skimmable.
     - Per-account tuning (`lib/rules/tuning.ts`): a rule dismissed 3+/6+ times in 28 days with no applied fix gets its USD floor ×2/×4 (`floorUsd`).
     - The JEV-style "replace classification calls with a classifier" idea is deliberately not built: OTel has no prompt content, Claude Code's calls can't be swapped, and it targets SDK workloads (spec §4 excludes them).
   - `lib/diagnostics.ts` runs them when the dashboard opens (if the last run is over 1h old) and in the daily Vercel cron (`/api/cron/diagnostics`, `CRON_SECRET`).
@@ -51,6 +53,7 @@ The product spec and prototypes live outside the repo, in `OneDrive/Documents/To
 - `npm run dev -- -p 3100` runs locally. Don't run `npm run build` while dev is running: they share `.next`.
 - `npm test` runs vitest. DB tests use PGlite with all migrations (`tests/db.ts`).
 - `npx tsc --noEmit` and `npm run lint` must pass.
+- `npx tsx scripts/dry-run-rules.mts <workspace-id>` runs the Diagnose rules on real data in memory (read-only).
 - `npm run db:migrate` applies `supabase/migrations/*.sql` to the DB in `SUPABASE_DB_URL` (`.env.local`).
 - Vercel CLI is logged in. Use scope `budeva` and project `tokup`. In Git Bash, prefix `vercel api` calls with `MSYS_NO_PATHCONV=1`.
 

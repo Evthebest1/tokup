@@ -6,6 +6,7 @@ import { normalizeModelId } from "@/lib/catalog";
 
 export type RouteModelPayload = {
   kind: "route_model";
+  tool?: "claude_code" | "codex"; // absent on fixes recorded before Codex = claude_code
   project: string | null; // null = untagged usage → developer's user settings
   fromModel: string;
   toModel: string;
@@ -14,10 +15,24 @@ export type RouteModelPayload = {
 };
 
 export function routeModelPayload(params: Record<string, unknown>): RouteModelPayload {
-  const project = typeof params.project === "string" ? params.project : null;
   const toModel = String(params.suggestedModel);
+  if (params.tool === "codex") {
+    // Codex sessions carry no project, and a repo's .codex/config.toml only
+    // loads for trusted projects: the user-level file is the reliable lever.
+    return {
+      kind: "route_model",
+      tool: "codex",
+      project: null,
+      fromModel: String(params.model),
+      toModel,
+      file: "~/.codex/config.toml",
+      snippet: `model = "${toModel}"`,
+    };
+  }
+  const project = typeof params.project === "string" ? params.project : null;
   return {
     kind: "route_model",
+    tool: "claude_code",
     project,
     fromModel: String(params.model),
     toModel,

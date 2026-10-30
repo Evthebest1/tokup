@@ -4,7 +4,6 @@ import { runRules } from "@/lib/rules";
 import { cacheSpike } from "@/lib/rules/cache-spike";
 import { contextResend } from "@/lib/rules/context-resend";
 import { outlierTask } from "@/lib/rules/outlier";
-import { oversizedModel } from "@/lib/rules/oversized-model";
 import { staleSession } from "@/lib/rules/stale-session";
 import type { Req, RuleContext, Sess } from "@/lib/rules/types";
 
@@ -78,28 +77,6 @@ describe("cache_spike", () => {
     const todaySpike = sess("s-today", [req(NOW.getTime() - H, { cacheRead: 30_000_000, cacheCreation: 6_750_000, cost: 64 })]);
     const daily = [...days(14, 4).map((d) => ({ ...d, day: new Date(Date.parse(d.day) + 2 * 86_400_000).toISOString().slice(0, 10) })), { day: "2026-10-26", cost: 64 }];
     expect(cacheSpike(ctx([todaySpike], daily))).toEqual([]);
-  });
-});
-
-describe("oversized_model", () => {
-  const simple = (id: string) => sess(id, [req(t0, { input: 200_000, output: 800, cost: 0.816 })]);
-  test("ignores Codex sessions (the fix is a Claude Code setting)", () => {
-    const codex = ["a", "b", "c"].map((id) => ({ ...simple(id), tool: "codex" as const }));
-    expect(oversizedModel(ctx(codex))).toEqual([]);
-  });
-  test("fires per project when simple top-tier sessions recur, with repriced savings", () => {
-    const [f] = oversizedModel(ctx([simple("a"), simple("b"), simple("c")]));
-    expect(f).toMatchObject({ ruleId: "oversized_model", fixKind: "apply", subjectId: "payments", params: { sessions: 3, suggestedModel: "claude-sonnet-5-5" } });
-    // per session: Opus 200K×4 + 800×20 = $0.816; Sonnet 200K×2 + 800×10 = $0.408
-    expect(f.estWeeklySavingsUsd).toBeCloseTo(3 * 0.408, 2);
-    expect(f.dedupeKey).toBe("oversized_model:payments:2026-W44");
-  });
-  test("quiet for complex sessions, mid-tier models, or one-offs", () => {
-    const complex = (id: string) => sess(id, Array.from({ length: 12 }, (_, i) => req(t0 + i * 1000, { input: 200_000, cost: 0.8 })));
-    expect(oversizedModel(ctx([complex("a"), complex("b"), complex("c")]))).toEqual([]);
-    const onSonnet = (id: string) => ({ ...simple(id), primaryModel: "claude-sonnet-5-5" });
-    expect(oversizedModel(ctx([onSonnet("a"), onSonnet("b"), onSonnet("c")]))).toEqual([]);
-    expect(oversizedModel(ctx([simple("a"), simple("b")]))).toEqual([]);
   });
 });
 

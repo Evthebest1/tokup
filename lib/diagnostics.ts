@@ -4,6 +4,7 @@ import { routeModelVerified, type RouteModelPayload } from "@/lib/apply";
 import type { CatalogEntry } from "@/lib/catalog";
 import { loadCatalog } from "@/lib/ingest/store";
 import { runRules } from "@/lib/rules";
+import { reopenOnUpgrade } from "@/lib/rules/model-routing";
 import { CACHE_SPIKE, LEARNED, LOOKBACK_DAYS, RERUN_AFTER_MINUTES, TUNING } from "@/lib/rules/thresholds";
 import { tuningFrom } from "@/lib/rules/tuning";
 import type { Req, Sess } from "@/lib/rules/types";
@@ -57,6 +58,15 @@ export async function runDiagnostics(ws: string, now = new Date()) {
   });
 
   if (findings.length) {
+    // Read before the upsert overwrites params: which dismissed general-guidance
+    // findings are now proven, and so reopen once.
+    const upgraded = findings.filter((f) => f.ruleId === "model_routing" && f.params.confidence === "proven");
+    const { data: prior, error: priorErr } = upgraded.length
+      ? await db.from("findings").select("dedupe_key, status, params").eq("workspace_id", ws).in("dedupe_key", upgraded.map((f) => f.dedupeKey))
+      : { data: [], error: null };
+    if (priorErr) throw new Error(`findings read: ${priorErr.message}`);
+    const reopen = reopenOnUpgrade(prior ?? [], findings);
+
     // status is omitted on purpose: a re-detected finding keeps "dismissed"/"applied".
     const { error } = await db.from("findings").upsert(
       findings.map((f) => ({
@@ -74,6 +84,9 @@ export async function runDiagnostics(ws: string, now = new Date()) {
       { onConflict: "workspace_id,dedupe_key" },
     );
     if (error) throw new Error(`findings upsert: ${error.message}`);
+    if (reopen.length) {
+      await db.from("findings").update({ status: "open" }).eq("workspace_id", ws).in("dedupe_key", reopen).eq("status", "dismissed");
+    }
   }
   await db.from("workspaces").update({ diagnostics_ran_at: now.toISOString() }).eq("id", ws);
   return findings.length;

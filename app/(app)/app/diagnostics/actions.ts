@@ -28,8 +28,8 @@ export async function applyFix(id: string) {
     .eq("id", id)
     .eq("workspace_id", workspace.id)
     .maybeSingle();
-  // Only mechanical fixes can be applied; v1 has one: model routing.
-  if (!f || f.fix_kind !== "apply" || f.status !== "open" || f.rule_id !== "oversized_model") return;
+  // Only mechanical fixes can be applied; v1 has one: model routing (oversized_model = its pre-merge id).
+  if (!f || f.fix_kind !== "apply" || f.status !== "open" || !["model_routing", "oversized_model"].includes(f.rule_id)) return;
 
   const { error } = await supabase.from("applied_actions").insert({
     workspace_id: workspace.id,

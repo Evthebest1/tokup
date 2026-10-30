@@ -41,7 +41,7 @@ export const CACHE_SPIKE = {
   minDayCostUsd: 5,
 };
 
-// 3. Expensive model for a simple task
+// 3. Model routing, general-guidance state: an expensive model on a simple task
 export const OVERSIZED = {
   /** A session is "simple" with fewer requests than this… */
   maxRequests: 10,
@@ -49,8 +49,6 @@ export const OVERSIZED = {
   maxOutputTokens: 5_000,
   /** Flag a project only once this many simple top-tier sessions recur in the lookback. */
   minSessions: 3,
-  /** Model suggested instead (must exist in the confirmed ModelCatalog to price savings). */
-  suggestedModel: "claude-sonnet-5-5",
   /** Ignore when the estimated weekly saving is below this (USD). */
   minWeeklySavingsUsd: 1,
 };
@@ -79,10 +77,17 @@ export const OUTLIER = {
   minSessionCostUsd: 1,
 };
 
-// 6. Learned routing — personalized from the account's own history (addendum §2)
+/** General-guidance target per tool: the mid tier, priced from the confirmed
+ *  ModelCatalog. Never crosses tools. Codex: GPT-6.1 Sol is Sonnet's price tier. */
+export const ROUTING_TARGET = { claude_code: "claude-sonnet-5-5", codex: "gpt-6.1-sol" } as const;
+
+// 6. Model routing, proven state — learned from the account's own history (addendum §2)
 export const LEARNED = {
   /** History the account's own patterns are learned from. */
   lookbackDays: 28,
+  /** Top-tier sessions count as "recent" within this window (was 7: too tight
+   *  for someone who reaches for the top tier every couple of weeks). */
+  recentDays: 14,
   /** Need at least this many of the account's own sessions of the same shape on a cheaper model… */
   minProofSessions: 5,
   /** …and at least this many top-tier sessions of that shape in the last LOOKBACK_DAYS. */

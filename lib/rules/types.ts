@@ -33,7 +33,9 @@ export type RuleContext = {
   tuning?: Partial<Record<RuleId, number>>;
 };
 
-export type RuleId = "stale_session" | "cache_spike" | "oversized_model" | "context_resend" | "outlier_task" | "learned_routing";
+// oversized_model and learned_routing are retired (merged into model_routing);
+// kept so findings stored under them still type-check and render.
+export type RuleId = "stale_session" | "cache_spike" | "context_resend" | "outlier_task" | "model_routing" | "oversized_model" | "learned_routing";
 
 // A rule's USD floor, raised for accounts that keep dismissing its findings.
 export const floorUsd = (ctx: RuleContext, rule: RuleId, usd: number) => usd * (ctx.tuning?.[rule] ?? 1);

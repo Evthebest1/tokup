@@ -14,10 +14,11 @@ const p = "my-3 text-[15px] leading-relaxed text-ink-muted";
 const a = "text-brand-green underline-offset-2 hover:underline";
 const code = "rounded-sm bg-surface-200 px-1 py-0.5 font-mono text-[13px] break-words text-ink";
 
-// `code` → mono, [label](href) → link. Everything else is plain text.
+// `code` → mono, **bold** → strong, [label](href) → link. Everything else is plain text.
 function Inline({ text }: { text: string }) {
-  return text.split(/(`[^`]+`|\[[^\]]+\]\([^)]+\))/).map((part, i) => {
+  return text.split(/(`[^`]+`|\*\*[^*]+\*\*|\[[^\]]+\]\([^)]+\))/).map((part, i) => {
     if (part.startsWith("`")) return <code key={i} className={code}>{part.slice(1, -1)}</code>;
+    if (part.startsWith("**")) return <strong key={i} className="font-semibold text-ink">{part.slice(2, -2)}</strong>;
     const m = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
     if (!m) return <Fragment key={i}>{part}</Fragment>;
     return m[2].startsWith("/") ? (

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Callout } from "@/components/dashboard/callout";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { SeverityTag } from "@/components/dashboard/severity-tag";
 import { btnGhost, card } from "@/components/dashboard/ui";
@@ -36,20 +37,38 @@ export default async function Diagnostics({ searchParams }: { searchParams: Prom
   const shown = SEVERITIES.includes(severity as never) ? findings.filter((f) => f.severity === severity) : findings;
   const checkedAt = ranAt.data?.diagnostics_ran_at ? dateTime(ranAt.data.diagnostics_ran_at, lang) : null;
 
+  // Model routing can be applied in two confidence states. Wherever Apply
+  // appears, the state must be impossible to miss: a general-guidance fix is
+  // an unproven heuristic, a proven one rests on the user's own sessions.
+  const Confidence = ({ f }: { f: (typeof findings)[number] }) => {
+    if (f.params.confidence === "general") return <Callout lead={t.routingGeneralLead} body={t.routingGeneralBody} />;
+    if (f.params.confidence !== "proven") return null;
+    return (
+      <div className="flex items-center gap-2 text-[13px] font-semibold text-ink">
+        <span aria-hidden className="size-2 shrink-0 rounded-full bg-brand-green" />
+        {t.routingProven
+          .replace("{n}", String(f.params.proofSessions ?? ""))
+          .replace("{model}", modelLabel(String(f.params.suggestedModel), catalog))}
+      </div>
+    );
+  };
+
   // Server-rendered instructions for the one mechanical fix in v1 (model routing).
   const ApplyPanel = ({ f }: { f: (typeof findings)[number] }) => {
     const payload = routeModelPayload(f.params);
-    const file = payload.project ? `.claude/settings.json (${payload.project})` : "~/.claude/settings.json";
+    const codex = payload.tool === "codex";
+    const file = codex ? payload.file : payload.project ? `.claude/settings.json (${payload.project})` : "~/.claude/settings.json";
     const from = modelLabel(payload.fromModel, catalog);
     const to = modelLabel(payload.toModel, catalog);
     return (
       <ApplyFixPanel
         id={f.id}
         payload={payload}
+        note={<Confidence f={f} />}
         c={{
           applyFix: t.applyFix,
           intro: t.applyIntro.replace("{file}", file),
-          merge: t.applyMerge.replace("{from}", from),
+          merge: (codex ? t.applyMergeCodex : t.applyMerge).replace("{from}", from),
           confirm: t.applyConfirm,
           next: t.applyNext.replace("{to}", to),
           copy: t.copy,
@@ -120,6 +139,7 @@ export default async function Diagnostics({ searchParams }: { searchParams: Prom
                         {t.estPerWeek.replace("{amount}", usd(Number(f.est_weekly_savings_usd)))}
                       </div>
                     )}
+                    {f.fix_kind === "apply" && <div className="mt-3"><Confidence f={f} /></div>}
                   </div>
                   <div className="flex shrink-0 flex-col items-start gap-2 sm:items-end">
                     <div className="flex gap-2">
@@ -127,7 +147,7 @@ export default async function Diagnostics({ searchParams }: { searchParams: Prom
                         <button className={btnGhost}>{t.dismiss}</button>
                       </form>
                     </div>
-                    {f.fix_kind === "apply" && f.rule_id === "oversized_model" && <ApplyPanel f={f} />}
+                    {f.fix_kind === "apply" && (f.rule_id === "model_routing" || f.rule_id === "oversized_model") && <ApplyPanel f={f} />}
                   </div>
                 </li>
               );

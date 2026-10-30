@@ -1,5 +1,5 @@
 // Copy for the public /docs getting-started guide.
-// Inline syntax in strings: `code` renders mono, [label](href) renders a link.
+// Inline syntax in strings: `code` renders mono, **bold** renders strong, [label](href) renders a link.
 
 // Mirrors snippet() in app/(app)/app/settings/connect-claude-code.tsx — keep in sync.
 export const SETUP_SNIPPET = JSON.stringify(
@@ -103,20 +103,19 @@ const en = {
       id: "diagnostics",
       title: "Diagnostics",
       blocks: [
-        { p: "Tokup runs six rules — five over the last 7 days of usage, one learned from your last 28 days — when you open the dashboard (if the last run is over an hour old) and once a day:" },
+        { p: "Tokup runs five rules over your recent usage, separately for Claude Code and Codex, when you open the dashboard (if the last run is over an hour old) and once a day:" },
         {
           ul: [
             "Session left open — a long session left idle, then resumed, that makes up a large share of its developer's weekly spend. A resumed session re-sends its whole context.",
             "Large context re-sent without caching — a session that repeatedly sends a large prompt that isn't served from cache.",
             "Cache-cost spike — a day whose cost jumped to several times the typical day, driven mostly by cache reads and writes.",
-            "Top-tier model for short tasks — short, low-output sessions on a top-tier model that recur in a project; a cheaper model would do.",
+            "Model routing — top-tier sessions a cheaper model of the same tool could handle. It has two states, always labeled. **General guidance**: short, low-output top-tier sessions that recur in a project, priced at a cheaper model from published prices; not yet proven on your data. **Proven**: your own last 28 days show you already run sessions of the same size on a cheaper model, with a similar tool success rate, and top-tier ones in the last 14 days. A finding moves from general to proven on its own as your usage builds up; if you dismissed it as general guidance, it comes back once when proven. Claude Code and Codex are never compared with each other.",
             "Unusually expensive session — the week's most expensive session that no other rule explains, far above the typical one. No savings estimate, since there's no known cause.",
-            "Learned from your usage — top-tier sessions that look like work you already run successfully on a cheaper model (same size, similar tool success rate) in the same project. A recommendation built from your own history, not a fixed threshold.",
           ],
         },
         { p: "The thresholds behind these rules are provisional starting points. Tokup also adapts them to you: a rule whose findings you keep dismissing (and never apply) waits for bigger savings before it speaks up again." },
         { h3: "Apply vs. Recommend" },
-        { p: "Most findings are recommendations: Tokup explains the fix and you follow it, or dismiss the finding. The model finding can be applied: Tokup shows the exact settings change — a `\"model\"` line in the project's `.claude/settings.json`, or in `~/.claude/settings.json` for untagged usage." },
+        { p: "Most findings are recommendations: Tokup explains the fix and you follow it, or dismiss the finding. Model routing can also be applied, in either state: Tokup shows the exact settings change. For Claude Code, a `\"model\"` line in the project's `.claude/settings.json`, or in `~/.claude/settings.json` for untagged usage. For Codex, a `model = \"…\"` line at the top of `~/.codex/config.toml`, which sets your default for all Codex sessions. Check the label first: general guidance isn't proven on your own usage yet." },
         { p: "Make the change, then click “I've made this change”. Tokup watches incoming usage and marks the fix verified once it sees the suggested model in use. Savings from verified fixes are shown as estimates. Revert marks a fix as reverted — remember to remove the line from your settings too." },
       ],
     },
@@ -224,20 +223,19 @@ const fr: typeof en = {
       id: "diagnostics",
       title: "Diagnostics",
       blocks: [
-        { p: "Tokup applique six règles — cinq sur les 7 derniers jours d'usage, une apprise de vos 28 derniers jours — à l'ouverture du tableau de bord (si la dernière analyse date de plus d'une heure) et une fois par jour :" },
+        { p: "Tokup applique cinq règles à votre usage récent, séparément pour Claude Code et Codex, à l'ouverture du tableau de bord (si la dernière analyse date de plus d'une heure) et une fois par jour :" },
         {
           ul: [
             "Session restée ouverte — une longue session laissée inactive puis reprise, qui pèse lourd dans la dépense hebdomadaire de son développeur. Une session reprise renvoie tout son contexte.",
             "Gros contexte renvoyé sans mise en cache — une session qui envoie à répétition un long prompt non servi par le cache.",
             "Pic de coût du cache — un jour dont le coût atteint plusieurs fois celui d'un jour normal, surtout à cause des lectures et écritures de cache.",
-            "Modèle haut de gamme pour des tâches courtes — des sessions courtes, avec peu de sortie, sur un modèle haut de gamme, qui se répètent dans un projet ; un modèle moins cher suffirait.",
+            "Routage de modèle — des sessions haut de gamme qu'un modèle moins cher du même outil pourrait traiter. Deux états, toujours indiqués. **Recommandation générale** : des sessions haut de gamme courtes, avec peu de sortie, qui se répètent dans un projet, chiffrées sur un modèle moins cher à partir des prix publiés ; pas encore prouvée sur vos données. **Prouvé** : vos 28 derniers jours montrent que vous faites déjà des sessions de même taille sur un modèle moins cher, avec un taux de réussite des outils comparable, et des sessions haut de gamme dans les 14 derniers jours. Un constat passe de lui-même de général à prouvé à mesure que votre usage s'accumule ; si vous l'aviez ignoré comme recommandation générale, il revient une fois quand il est prouvé. Claude Code et Codex ne sont jamais comparés entre eux.",
             "Session anormalement coûteuse — la session la plus chère de la semaine qu'aucune autre règle n'explique, très au-dessus d'une session typique. Pas d'estimation d'économies, faute de cause identifiée.",
-            "Appris de votre usage — des sessions haut de gamme qui ressemblent à du travail que vous faites déjà avec succès sur un modèle moins cher (même taille, taux de réussite des outils comparable) dans le même projet. Une recommandation tirée de votre propre historique, pas d'un seuil fixe.",
           ],
         },
         { p: "Les seuils de ces règles sont provisoires. Tokup les adapte aussi à vous : une règle dont vous ignorez sans cesse les constats (sans jamais en appliquer) attend des économies plus importantes avant de se manifester à nouveau." },
         { h3: "Appliquer ou recommander" },
-        { p: "La plupart des constats sont des recommandations : Tokup explique le correctif et vous l'appliquez, ou vous ignorez le constat. Le constat sur le modèle peut être appliqué : Tokup montre le changement exact — une ligne `\"model\"` dans le `.claude/settings.json` du projet, ou dans `~/.claude/settings.json` pour l'usage non identifié." },
+        { p: "La plupart des constats sont des recommandations : Tokup explique le correctif et vous l'appliquez, ou vous ignorez le constat. Le routage de modèle peut aussi être appliqué, dans les deux états : Tokup montre le changement exact. Pour Claude Code, une ligne `\"model\"` dans le `.claude/settings.json` du projet, ou dans `~/.claude/settings.json` pour l'usage non identifié. Pour Codex, une ligne `model = \"…\"` en haut de `~/.codex/config.toml`, qui définit votre modèle par défaut pour toutes les sessions Codex. Vérifiez d'abord l'indication : une recommandation générale n'est pas encore prouvée sur votre usage." },
         { p: "Faites le changement, puis cliquez sur « J'ai fait ce changement ». Tokup surveille l'usage entrant et marque le correctif comme vérifié dès qu'il voit le modèle suggéré utilisé. Les économies des correctifs vérifiés sont affichées comme des estimations. Annuler marque un correctif comme annulé — pensez aussi à retirer la ligne de vos paramètres." },
       ],
     },
