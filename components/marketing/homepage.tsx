@@ -174,7 +174,7 @@ function LogoStrip({ t }: P) {
               )}>
               <ToolLogo name={logo} />
               {label}
-              {i === 0 && <span className="size-2 rounded-full bg-brand-green" aria-hidden />}
+              {i < 2 && <span className="size-2 rounded-full bg-brand-green" aria-hidden />}
             </span>
           ))}
         </div>
